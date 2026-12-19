@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/*
+ * Палитра ЖМП. Пока сдержанная: глубокий синий + тёмно-зелёный + один яркий акцент.
+ * Когда появится брендбук — меняем только эти переменные.
+ */
+:root {
+  --jmp-night: #08131f;      /* фон первого экрана и тёмных секций */
+  --jmp-ink: #0d1b2a;        /* основной текст */
+  --jmp-blue: #1f5fa8;       /* ссылки, активные элементы */
+  --jmp-forest: #11614a;     /* второй фирменный */
+  --jmp-accent: #ffc21a;     /* единственный яркий акцент (на нём — только тёмный текст) */
+  --jmp-accent-ink: #0d1b2a;
+  --jmp-paper: #f3f1ea;      /* фон страницы */
+  --jmp-surface: #ffffff;
+  --jmp-line: #e0dacd;
+  --jmp-muted: #4a5563;      /* вторичный текст, контраст ≥ 4.5 на paper */
+  --jmp-danger: #b3261e;
+  --jmp-success: #15703f;
+  --jmp-warning: #8a5a00;
+  --jmp-gold: #e0a800;
+  --jmp-silver: #9aa7b3;
+  --jmp-bronze: #c27a45;
+}
+
+@theme inline {
+  --color-night: var(--jmp-night);
+  --color-ink: var(--jmp-ink);
+  --color-blue: var(--jmp-blue);
+  --color-forest: var(--jmp-forest);
+  --color-accent: var(--jmp-accent);
+  --color-accent-ink: var(--jmp-accent-ink);
+  --color-paper: var(--jmp-paper);
+  --color-surface: var(--jmp-surface);
+  --color-line: var(--jmp-line);
+  --color-muted: var(--jmp-muted);
+  --color-danger: var(--jmp-danger);
+  --color-success: var(--jmp-success);
+  --color-warning: var(--jmp-warning);
+  --color-gold: var(--jmp-gold);
+  --color-silver: var(--jmp-silver);
+  --color-bronze: var(--jmp-bronze);
+  --font-sans: var(--font-golos), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--jmp-paper);
+  color: var(--jmp-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--jmp-blue);
+  outline-offset: 2px;
+}
+
+/* Цифры рейтинга — табличные, чтобы колонки не «прыгали» */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-ink text-white hover:bg-blue active:scale-[0.98];
+}
+@utility btn-accent {
+  @apply btn bg-accent text-accent-ink hover:brightness-105 active:scale-[0.98];
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface text-ink hover:border-ink;
+}
+@utility btn-danger {
+  @apply btn bg-danger text-white hover:brightness-110;
+}
+@utility field {
+  @apply min-w-0 max-w-full block w-full min-h-11 rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-muted focus:border-blue focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-sm font-semibold text-ink;
+}
+@utility link {
+  @apply text-blue underline decoration-1 underline-offset-4 hover:decoration-2;
+}
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+@utility table-plain {
+  @apply w-full border-collapse text-left;
+  & th {
+    @apply border-b-2 border-ink px-2 py-2 text-sm font-semibold uppercase tracking-wide text-muted;
+  }
+  & td {
+    @apply border-b border-line px-2 py-3 align-middle;
+  }
+}
+
+/* Крупные заголовки: плотный трекинг, чтобы кириллица смотрелась собранно */
+@utility display {
+  @apply font-extrabold tracking-[-0.035em] leading-[0.95];
+}
+
+/* Контурные цифры мест */
+@utility numeral-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* Выделение маркером в заголовке — акцентная полоса под словом */
+@utility marker {
+  background: linear-gradient(transparent 62%, var(--jmp-accent) 62%, var(--jmp-accent) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.06em;
+}
+
+@keyframes jmp-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@utility marquee {
+  animation: jmp-marquee 45s linear infinite;
+}
+
+@keyframes jmp-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@utility rise {
+  animation: jmp-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes jmp-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@utility grow-x {
+  transform-origin: left;
+  animation: jmp-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes jmp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@utility live-dot {
+  animation: jmp-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .rise, .grow-x, .live-dot {
+    animation: none !important;
+  }
+}
+
+/* Панель — основной контейнер кабинета и форм */
+@utility panel {
+  @apply rounded-3xl border border-ink/10 bg-surface;
+}
+
+/* Экран /live: плавная смена страницы рейтинга */
+@keyframes jmp-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@utility live-fade {
+  animation: jmp-fade 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-fade { animation: none; }
+}

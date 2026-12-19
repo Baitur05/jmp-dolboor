@@ -1,0 +1,71 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { TaskFilters } from "@/components/tasks/TaskFilters";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { daysLeft } from "@/lib/domain/tasks";
+import { formatDate, loc } from "@/lib/i18n-helpers";
+import { getCabinetTasks, requireCabinet } from "@/lib/queries/cabinet";
+import { getCategoriesWithCounts, getLevels } from "@/lib/queries/public";
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+export default async function CabinetTasks({ searchParams }: PageProps<"/[locale]/cabinet/tasks">) {
+  const ctx = await requireCabinet();
+  const sp = await searchParams;
+  const kind = one(sp.kind) === "OPEN" ? "OPEN" : "DEADLINE";
+  const category = one(sp.category);
+  const level = one(sp.level);
+  const [t, c, locale, tasks, categories, levels] = await Promise.all([
+    getTranslations("cabinet.tasks"),
+    getTranslations("common"),
+    getLocale(),
+    getCabinetTasks(ctx),
+    getCategoriesWithCounts(),
+    getLevels(),
+  ]);
+  const matches = (x: (typeof tasks)[number]) => (!category || x.categoryId === category) && (!level || x.levelId === level);
+  const counts = {
+    DEADLINE: tasks.filter((x) => x.kind === "DEADLINE" && matches(x)).length,
+    OPEN: tasks.filter((x) => x.kind === "OPEN" && matches(x)).length,
+  };
+  const rank = (x: (typeof tasks)[number]) => (x.availability === "OK" ? 0 : x.inReview ? 1 : x.accepted ? 2 : 3);
+  const list = tasks.filter((x) => x.kind === kind && matches(x)).sort((a, b) => rank(a) - rank(b));
+
+  return (
+    <div>
+      <h1 className="display text-4xl sm:text-5xl">{t("title")}</h1>
+      <TaskFilters basePath="/cabinet/tasks" kind={kind} category={category} level={level} categories={categories} levels={levels} counts={counts} />
+      <ul className="panel mt-4 divide-y divide-ink/5 overflow-hidden">
+        {list.map((task) => {
+          const state =
+            task.availability === "OK"
+              ? { label: t("available"), cls: "bg-success/10 text-success" }
+              : task.inReview
+                ? { label: t("inReview"), cls: "bg-blue/10 text-blue" }
+                : task.accepted
+                  ? { label: t("done"), cls: "bg-forest text-white" }
+                  : { label: t(`reason.${task.availability}`), cls: "bg-ink/5 text-muted" };
+          return (
+            <li key={task.id}>
+              <Link href={`/cabinet/tasks/${task.id}`} className="group grid grid-cols-[auto_1fr_auto] items-start gap-4 px-4 py-5 transition-colors hover:bg-paper/70 sm:px-6">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ background: task.category.color }}>
+                  <CategoryIcon icon={task.category.icon} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-lg font-bold leading-snug tracking-tight group-hover:underline">{loc(task, "title", locale)}</span>
+                  <span className={`mt-2 inline-flex rounded-full px-3 py-0.5 text-sm font-semibold ${state.cls}`}>{state.label}</span>
+                </span>
+                <span className="text-right">
+                  <span className="tnum display block text-4xl">{task.points}</span>
+                  <span className="mt-2 block text-sm text-muted">
+                    {task.kind === "OPEN" ? c("noDeadline") : task.endsAt && task.endsAt > new Date() ? c("daysLeft", { count: daysLeft(task.endsAt) }) : task.endsAt ? formatDate(task.endsAt, locale) : ""}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

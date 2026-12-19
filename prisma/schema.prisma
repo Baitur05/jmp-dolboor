@@ -1,0 +1,352 @@
+// ЖМП долбоору — модель данных.
+// Баллы команды = SUM(PointsEntry.amount). Итог никогда не хранится одним полем.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  CAPTAIN
+  JURY
+  ADMIN
+}
+
+enum SchoolType {
+  SCHOOL
+  PARLIAMENT
+}
+
+enum TeamStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum SeasonStatus {
+  DRAFT
+  ACTIVE
+  FINISHED
+}
+
+enum TaskKind {
+  DEADLINE
+  OPEN
+}
+
+enum TaskAudience {
+  ALL
+  SCHOOLS
+  PARLIAMENTS
+  DISTRICT
+}
+
+enum TaskStatus {
+  DRAFT
+  PUBLISHED
+  FINISHED
+  ARCHIVED
+}
+
+enum SubmissionStatus {
+  PENDING
+  ACCEPTED
+  NEEDS_REVISION
+  REJECTED
+  WITHDRAWN
+}
+
+enum AppealStatus {
+  NONE
+  PENDING
+  GRANTED
+  DENIED
+}
+
+model District {
+  id         String   @id @default(cuid())
+  nameKy     String
+  nameRu     String
+  order      Int      @default(0)
+  schools    School[]
+  tasks      Task[]
+  juryUsers  User[]   @relation("JuryDistricts")
+}
+
+model School {
+  id         String     @id @default(cuid())
+  name       String
+  type       SchoolType
+  districtId String
+  district   District   @relation(fields: [districtId], references: [id])
+  teams      Team[]
+  users      User[]     @relation("UserSchool")
+
+  @@index([districtId])
+}
+
+model Team {
+  id               String       @id @default(cuid())
+  name             String
+  logoUrl          String?
+  motto            String?
+  schoolId         String
+  school           School       @relation(fields: [schoolId], references: [id])
+  captainId        String?      @unique
+  captain          User?        @relation("TeamCaptain", fields: [captainId], references: [id], onDelete: SetNull)
+  status           TeamStatus   @default(ACTIVE)
+  // Капитан разрешил рядовым участникам отправлять отчёты
+  membersCanSubmit Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  members          User[]       @relation("TeamMembers")
+  submissions      Submission[]
+  points           PointsEntry[]
+  badges           TeamBadge[]
+  notifications    Notification[]
+
+  @@index([schoolId])
+}
+
+model User {
+  id             String       @id @default(cuid())
+  name           String
+  login          String       @unique
+  passwordHash   String
+  role           Role
+  teamId         String?
+  team           Team?        @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull)
+  captainOf      Team?        @relation("TeamCaptain")
+  // Для жюри — школа, чтобы исключить конфликт интересов
+  schoolId       String?
+  school         School?      @relation("UserSchool", fields: [schoolId], references: [id])
+  grade          Int?
+  isActive       Boolean      @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime     @default(now())
+  juryCategories Category[]   @relation("JuryCategories")
+  juryDistricts  District[]   @relation("JuryDistricts")
+  submissions    Submission[] @relation("SubmissionAuthor")
+  reviews        Submission[] @relation("SubmissionReviewer")
+  pointsCreated  PointsEntry[]
+  auditLogs      AuditLog[]
+
+  @@index([teamId])
+}
+
+model Category {
+  id        String  @id @default(cuid())
+  nameKy    String
+  nameRu    String
+  icon      String
+  color     String
+  order     Int     @default(0)
+  tasks     Task[]
+  juryUsers User[]  @relation("JuryCategories")
+}
+
+model Level {
+  id         String @id @default(cuid())
+  name       String
+  nameKy     String
+  nameRu     String
+  basePoints Int
+  order      Int    @default(0)
+  tasks      Task[]
+}
+
+model Season {
+  id               String       @id @default(cuid())
+  name             String
+  startsAt         DateTime
+  endsAt           DateTime
+  status           SeasonStatus @default(DRAFT)
+  ratingFrozenFrom DateTime?
+  speedBonus       Boolean      @default(true)
+  tasks            Task[]
+  points           PointsEntry[]
+}
+
+model Task {
+  id                String       @id @default(cuid())
+  titleKy           String
+  titleRu           String
+  descriptionKy     String
+  descriptionRu     String
+  categoryId        String
+  category          Category     @relation(fields: [categoryId], references: [id])
+  levelId           String
+  level             Level        @relation(fields: [levelId], references: [id])
+  points            Int
+  kind              TaskKind
+  startsAt          DateTime
+  endsAt            DateTime?
+  maxCompletions    Int          @default(1)
+  audience          TaskAudience @default(ALL)
+  districtId        String?
+  district          District?    @relation(fields: [districtId], references: [id])
+  // Требования к отчёту
+  requireText       Boolean      @default(true)
+  requirePhoto      Boolean      @default(true)
+  requireVideo      Boolean      @default(false)
+  minPhotos         Int          @default(1)
+  status            TaskStatus   @default(DRAFT)
+  seasonId          String
+  season            Season       @relation(fields: [seasonId], references: [id])
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  submissions       Submission[]
+
+  @@index([seasonId, status])
+  @@index([categoryId])
+}
+
+model Submission {
+  id            String           @id @default(cuid())
+  taskId        String
+  task          Task             @relation(fields: [taskId], references: [id])
+  teamId        String
+  team          Team             @relation(fields: [teamId], references: [id])
+  authorId      String
+  author        User             @relation("SubmissionAuthor", fields: [authorId], references: [id])
+  text          String
+  videoUrl      String?
+  status        SubmissionStatus @default(PENDING)
+  reviewerId    String?
+  reviewer      User?            @relation("SubmissionReviewer", fields: [reviewerId], references: [id])
+  reviewComment String?
+  awardedPoints Int?
+  allowPublic   Boolean          @default(false)
+  submittedAt   DateTime         @default(now())
+  reviewedAt    DateTime?
+  appealUsed    Boolean          @default(false)
+  appealStatus  AppealStatus     @default(NONE)
+  appealText    String?
+  files         SubmissionFile[]
+  pointsEntries PointsEntry[]
+
+  @@index([status, submittedAt])
+  @@index([teamId])
+  @@index([taskId, status])
+}
+
+model SubmissionFile {
+  id           String     @id @default(cuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  url          String
+  storageKey   String
+  sha256       String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+
+  @@index([sha256])
+}
+
+model PointsEntry {
+  id           String      @id @default(cuid())
+  teamId       String
+  team         Team        @relation(fields: [teamId], references: [id])
+  seasonId     String
+  season       Season      @relation(fields: [seasonId], references: [id])
+  submissionId String?
+  submission   Submission? @relation(fields: [submissionId], references: [id])
+  amount       Int
+  reason       String
+  // Если это обратная запись — ссылка на отменяемую
+  reversesId   String?     @unique
+  reverses     PointsEntry? @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy   PointsEntry? @relation("Reversal")
+  createdById  String
+  createdBy    User        @relation(fields: [createdById], references: [id])
+  createdAt    DateTime    @default(now())
+
+  @@index([teamId, createdAt])
+  @@index([seasonId, createdAt])
+}
+
+model News {
+  id          String    @id @default(cuid())
+  titleKy     String
+  titleRu     String
+  bodyKy      String
+  bodyRu      String
+  imageUrl    String?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Page {
+  slug   String @id
+  bodyKy String
+  bodyRu String
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  kind      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([teamId, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Badge {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  nameKy        String
+  nameRu        String
+  descriptionKy String
+  descriptionRu String
+  icon          String
+  teams         TeamBadge[]
+}
+
+model TeamBadge {
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  awardedAt DateTime @default(now())
+
+  @@id([teamId, badgeId])
+}
