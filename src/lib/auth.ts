@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { db } from "./db";
 import { hashPassword, verifyPassword } from "./password";
+import { clientIp } from "./client-ip";
 import { isLoginBlocked, loginKey, recordLoginAttempt } from "./ratelimit";
 import type { Role } from "./permissions";
 
@@ -18,10 +19,6 @@ const credentialsSchema = z.object({
 let dummy: Promise<string> | null = null;
 const dummyHash = () => (dummy ??= hashPassword("timing-equalizer"));
 
-function clientIp(request: Request) {
-  const fwd = request.headers.get("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
@@ -34,7 +31,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;
         const { login, password } = parsed.data;
-        const key = loginKey(login, clientIp(request));
+        const key = loginKey(login, clientIp(request.headers));
         if (await isLoginBlocked(key)) throw new RateLimited();
 
         const user = await db.user.findUnique({ where: { login: login.toLowerCase() } });

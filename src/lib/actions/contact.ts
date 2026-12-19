@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { clientIp } from "@/lib/client-ip";
 import { cleanText } from "@/lib/sanitize";
 
 export type ContactState = { ok?: boolean; error?: "invalid" | "rate_limited" } | undefined;
@@ -19,7 +20,7 @@ export async function sendContactMessage(_: ContactState, formData: FormData): P
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid" };
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = clientIp(h);
   const key = `contact|${ip}`;
   const since = new Date(Date.now() - 15 * 60 * 1000);
   const recent = await db.loginAttempt.count({ where: { key, createdAt: { gte: since } } });
