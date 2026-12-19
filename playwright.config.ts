@@ -30,7 +30,8 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel }, testIgnore: /mobile\.spec\.ts/ },
-    { name: "mobile", use: { ...devices["Pixel 7"], channel }, testMatch: /mobile\.spec\.ts/, dependencies: ["desktop"] },
+    // На телефоне — вёрстка и доступность (после основных сценариев: они меняют данные)
+    { name: "mobile", use: { ...devices["Pixel 7"], channel }, testMatch: /(mobile|a11y)\.spec\.ts/, dependencies: ["desktop"] },
   ],
   webServer: {
     command: "bash scripts/e2e-server.sh",

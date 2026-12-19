@@ -90,6 +90,12 @@ export default async function ReviewItemPage({ params }: PageProps<"/[locale]/ad
           <section className="rounded-3xl bg-accent/25 p-5 sm:p-6">
             <h2 className="text-sm font-bold uppercase tracking-wider">{t("review.appealText")}</h2>
             <p className="mt-2 whitespace-pre-line">{s.appealText}</p>
+            {/* Видно и при повторной проверке после удовлетворённой апелляции */}
+            {s.appealStatus !== "NONE" && (
+              <p className="mt-3 text-sm font-semibold">
+                {t("review.appealTitle")}: {e(`appealStatus.${s.appealStatus}`)}
+              </p>
+            )}
           </section>
         )}
 
@@ -161,7 +167,7 @@ export default async function ReviewItemPage({ params }: PageProps<"/[locale]/ad
                 ))}
               </ul>
             )}
-            {s.appealStatus !== "NONE" && (
+            {s.appealStatus !== "NONE" && !s.appealText && (
               <p className="text-sm font-semibold">
                 {t("review.appealTitle")}: {e(`appealStatus.${s.appealStatus}`)}
               </p>
