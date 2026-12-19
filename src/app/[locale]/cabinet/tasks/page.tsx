@@ -47,17 +47,17 @@ export default async function CabinetTasks({ searchParams }: PageProps<"/[locale
                   : { label: t(`reason.${task.availability}`), cls: "bg-ink/5 text-muted" };
           return (
             <li key={task.id}>
-              <Link href={`/cabinet/tasks/${task.id}`} className="group grid grid-cols-[auto_1fr_auto] items-start gap-4 px-4 py-5 transition-colors hover:bg-paper/70 sm:px-6">
+              <Link href={`/cabinet/tasks/${task.id}`} className="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-2 px-4 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] transition-colors hover:bg-paper/70 sm:px-6">
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ background: task.category.color }}>
                   <CategoryIcon icon={task.category.icon} />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-lg font-bold leading-snug tracking-tight group-hover:underline">{loc(task, "title", locale)}</span>
-                  <span className={`mt-2 inline-flex rounded-full px-3 py-0.5 text-sm font-semibold ${state.cls}`}>{state.label}</span>
+                  <span className={`mt-2 inline-flex max-w-full rounded-full px-3 py-0.5 text-sm font-semibold ${state.cls}`}>{state.label}</span>
                 </span>
-                <span className="text-right">
-                  <span className="tnum display block text-4xl">{task.points}</span>
-                  <span className="mt-2 block text-sm text-muted">
+                <span className="col-start-2 flex flex-wrap items-baseline gap-x-3 sm:col-start-3 sm:row-start-1 sm:block sm:text-right">
+                  <span className="tnum display text-3xl sm:block sm:text-4xl">{task.points}</span>
+                  <span className="text-sm text-muted sm:mt-2 sm:block">
                     {task.kind === "OPEN" ? c("noDeadline") : task.endsAt && task.endsAt > new Date() ? c("daysLeft", { count: daysLeft(task.endsAt) }) : task.endsAt ? formatDate(task.endsAt, locale) : ""}
                   </span>
                 </span>

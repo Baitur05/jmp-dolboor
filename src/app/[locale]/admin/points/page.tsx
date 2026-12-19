@@ -74,12 +74,12 @@ export default async function AdminPointsPage({ searchParams }: PageProps<"/[loc
       <Section
         title={t("points.journal")}
         aside={
-          <form method="get" className="flex gap-2">
-            <select name="team" defaultValue={teamFilter ?? ""} className="field min-w-44">
+          <form method="get" className="flex w-full min-w-0 gap-2 sm:w-auto">
+            <select name="team" defaultValue={teamFilter ?? ""} aria-label={t("fields.team")} className="field min-w-0 flex-1 sm:min-w-44">
               <option value="">{c("all")}</option>
               {teams.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
-            <button className="btn-ghost">{t("filter")}</button>
+            <button className="btn-ghost shrink-0">{t("filter")}</button>
           </form>
         }
       >

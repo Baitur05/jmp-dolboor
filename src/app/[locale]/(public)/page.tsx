@@ -79,8 +79,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                     <span className="tnum display text-5xl sm:text-6xl">{cat.active}</span>
                   </span>
                   <span>
-                    <span className="block text-lg font-extrabold leading-tight tracking-tight sm:text-xl">{loc(cat, "name", locale)}</span>
-                    <span className="mt-1 block text-sm text-white/85">{t("activeTasks", { count: cat.active })}</span>
+                    <span className="block hyphens-auto text-lg font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-xl">{loc(cat, "name", locale)}</span>
+                    <span className="mt-1 block text-sm text-white">{t("activeTasks", { count: cat.active })}</span>
                   </span>
                   <span aria-hidden="true" className="absolute bottom-4 right-5 text-2xl opacity-0 transition-opacity group-hover:opacity-100">→</span>
                 </Link>
@@ -198,8 +198,8 @@ async function Hero({
           )}
           <dl className="mt-8 grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 pt-6">
             {items.map((i) => (
-              <div key={i.label} className="flex flex-col-reverse px-3 first:pl-0 last:pr-0">
-                <dt className="mt-1 text-sm leading-tight text-white/70">{i.label}</dt>
+              <div key={i.label} className="flex min-w-0 flex-col-reverse px-3 first:pl-0 last:pr-0">
+                <dt className="mt-1 hyphens-auto text-sm leading-tight text-white/70 [overflow-wrap:anywhere]">{i.label}</dt>
                 <dd className="tnum display text-3xl sm:text-4xl">{formatNumber(i.value, locale)}</dd>
               </div>
             ))}
@@ -218,7 +218,7 @@ async function DistrictBars({ rows, locale }: { rows: Awaited<ReturnType<typeof 
     <ol className="grid gap-x-10 gap-y-6 md:grid-cols-2">
       {rows.map((r, i) => (
         <li key={r.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-4">
-          <span className={`tnum display text-3xl ${i === 0 ? "text-forest" : "text-ink/25"}`}>{i + 1}</span>
+          <span className={`tnum display text-3xl ${i === 0 ? "text-forest" : "text-muted"}`}>{i + 1}</span>
           <span>
             <span className="flex flex-wrap items-baseline justify-between gap-x-2">
               <span className="text-lg font-bold">{loc(r, "name", locale)}</span>

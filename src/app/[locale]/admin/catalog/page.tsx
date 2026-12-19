@@ -81,7 +81,7 @@ export default async function AdminCatalogPage() {
           {ICONS.map((i) => <option key={i} value={i}>{i}</option>)}
         </select>
       </Field>
-      <Field label={t("fields.color")}>
+      <Field label={t("fields.color")} hint={t("catalog.colorHint")}>
         <input name="color" type="color" defaultValue={c?.color ?? "#11614a"} className="field h-12 p-1" />
       </Field>
       {order(c?.order)}

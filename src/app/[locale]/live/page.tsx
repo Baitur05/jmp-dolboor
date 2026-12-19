@@ -136,9 +136,9 @@ export default async function LivePage({ params }: PageProps<"/[locale]/live">) 
                 [stats.completed, h("statCompleted")],
                 [stats.points, h("statPoints")],
               ].map(([value, label]) => (
-                <div key={String(label)} className="rounded-2xl bg-white/[0.07] p-4">
+                <div key={String(label)} className="min-w-0 rounded-2xl bg-white/[0.07] p-3 sm:p-4">
                   <dd className="tnum display text-[clamp(2rem,2.6vw,3.25rem)] leading-none text-accent">{formatNumber(Number(value), locale)}</dd>
-                  <dt className="mt-2 text-sm text-white/70">{label}</dt>
+                  <dt className="mt-2 hyphens-auto text-sm leading-tight text-white/70 [overflow-wrap:anywhere]">{label}</dt>
                 </div>
               ))}
             </dl>

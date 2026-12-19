@@ -15,7 +15,7 @@ export async function TaskRow({ task, now, href }: { task: TaskListItem; now: Da
 
   return (
     <li>
-      <Link href={href ?? `/tasks/${task.id}`} className="group grid grid-cols-[auto_1fr_auto] items-start gap-4 px-4 py-5 transition-colors hover:bg-paper/70 sm:px-6">
+      <Link href={href ?? `/tasks/${task.id}`} className="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] px-4 py-5 transition-colors hover:bg-paper/70 sm:px-6">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ background: task.category.color }}>
           <CategoryIcon icon={task.category.icon} />
         </span>
@@ -27,10 +27,11 @@ export async function TaskRow({ task, now, href }: { task: TaskListItem; now: Da
             <span>{t("completedBy", { count: task.completedBy })}</span>
           </span>
         </span>
-        <span className="text-right">
-          <span className="tnum display block text-4xl">{task.points}</span>
-          <span className="block text-xs uppercase tracking-wide text-muted">{c("pts")}</span>
-          <span className={`mt-2 block text-sm font-semibold ${ended ? "text-muted" : left !== null && left <= 3 ? "text-danger" : "text-forest"}`}>
+        {/* На узком экране баллы и срок — строкой под названием, с sm — колонкой справа */}
+        <span className="col-start-2 flex flex-wrap items-baseline gap-x-2 sm:col-start-3 sm:row-start-1 sm:block sm:text-right">
+          <span className="tnum display text-3xl sm:block sm:text-4xl">{task.points}</span>
+          <span className="text-xs uppercase tracking-wide text-muted sm:block">{c("pts")}</span>
+          <span className={`text-sm font-semibold sm:mt-2 sm:block ${ended ? "text-muted" : left !== null && left <= 3 ? "text-danger" : "text-forest"}`}>
             {task.kind === "OPEN"
               ? c("noDeadline")
               : ended

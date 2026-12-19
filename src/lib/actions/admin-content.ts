@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { bishkekDate, fields, FormError, id, int, ok, optId, text, toFormError, type FormState } from "@/lib/admin/form";
 import { audit } from "@/lib/audit";
+import { readableWithWhite } from "@/lib/domain/color";
 import { db } from "@/lib/db";
 import { TAGS } from "@/lib/queries/rating";
 import { cleanText } from "@/lib/sanitize";
@@ -284,6 +285,8 @@ export async function saveCatalogAction(_: FormState, fd: FormData): Promise<For
     const raw = fields(fd);
     const kind = kindSchema.parse(raw.kind);
     const { id: itemId, ...data } = catalog[kind].parse(raw);
+    // На цвете категории пишется белый текст — слишком светлый цвет не пропускаем
+    if (kind === "category" && "color" in data && !readableWithWhite(String(data.color))) throw new FormError("LOW_CONTRAST");
     const d = delegate(kind);
     const saved = itemId ? await d.update({ where: { id: itemId }, data }) : await d.create({ data });
     await db.$transaction((tx) => audit(tx, { userId: actor.id, action: `${kind}.${itemId ? "update" : "create"}`, entity: kind, entityId: saved.id, after: data }));

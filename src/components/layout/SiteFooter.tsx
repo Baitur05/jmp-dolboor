@@ -18,19 +18,19 @@ export async function SiteFooter() {
             <InstallButton />
           </div>
         </div>
-        <nav aria-label={nav("menu")} className="grid content-start gap-3 text-lg">
-          <Link href="/rating" className="hover:text-accent">{nav("rating")}</Link>
-          <Link href="/tasks" className="hover:text-accent">{nav("tasks")}</Link>
-          <Link href="/news" className="hover:text-accent">{nav("news")}</Link>
-          <Link href="/about" className="hover:text-accent">{nav("about")}</Link>
-          <Link href="/contacts" className="hover:text-accent">{nav("contacts")}</Link>
+        <nav aria-label={nav("menu")} className="grid content-start justify-items-start gap-1 text-lg">
+          <Link href="/rating" className="inline-flex min-h-11 items-center hover:text-accent">{nav("rating")}</Link>
+          <Link href="/tasks" className="inline-flex min-h-11 items-center hover:text-accent">{nav("tasks")}</Link>
+          <Link href="/news" className="inline-flex min-h-11 items-center hover:text-accent">{nav("news")}</Link>
+          <Link href="/about" className="inline-flex min-h-11 items-center hover:text-accent">{nav("about")}</Link>
+          <Link href="/contacts" className="inline-flex min-h-11 items-center hover:text-accent">{nav("contacts")}</Link>
         </nav>
         <div>
           <h2 className="text-sm font-bold uppercase tracking-wider text-white/60">{t("contacts")}</h2>
           <address className="mt-3 grid gap-2 text-lg not-italic">
             <span className="text-white/80">{c("address")}</span>
-            <a href="tel:+996000000000" className="hover:text-accent">+996 (000) 00-00-00</a>
-            <a href="mailto:info@jmp.kg" className="hover:text-accent">info@jmp.kg</a>
+            <a href="tel:+996000000000" className="inline-flex min-h-11 items-center hover:text-accent">+996 (000) 00-00-00</a>
+            <a href="mailto:info@jmp.kg" className="inline-flex min-h-11 items-center hover:text-accent">info@jmp.kg</a>
           </address>
         </div>
       </div>

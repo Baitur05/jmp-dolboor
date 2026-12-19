@@ -32,7 +32,7 @@ export async function TaskFilters({
   ];
   const keep = { ...(category ? { category } : {}), ...(level ? { level } : {}) };
   return (
-    <div className="mt-8 grid gap-4">
+    <div className="mt-8 grid grid-cols-1 gap-4">
       <div role="tablist" className="inline-flex w-full rounded-full border border-ink/10 bg-surface p-1 sm:w-fit">
         {tabs.map((tab) => {
           const active = tab.kind === kind;
@@ -42,17 +42,17 @@ export async function TaskFilters({
               role="tab"
               aria-selected={active}
               href={{ pathname: basePath, query: { ...keep, kind: tab.kind } }}
-              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 font-bold transition-colors sm:flex-none ${
+              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 font-bold whitespace-nowrap sm:gap-2 transition-colors sm:flex-none sm:px-5 ${
                 active ? "bg-ink text-white" : "text-muted hover:text-ink"
               }`}
             >
               {tab.label}
-              <span className={`tnum rounded-full px-2 text-sm ${active ? "bg-accent text-accent-ink" : "bg-ink/5"}`}>{counts[tab.kind]}</span>
+              <span className={`tnum rounded-full px-1.5 text-sm sm:px-2 ${active ? "bg-accent text-accent-ink" : "bg-ink/5"}`}>{counts[tab.kind]}</span>
             </Link>
           );
         })}
       </div>
-      <form method="get" className="panel grid gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:p-5">
+      <form method="get" className="panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:p-5">
         <input type="hidden" name="kind" value={kind} />
         <div>
           <label htmlFor="tf-category" className="label">{c("category")}</label>

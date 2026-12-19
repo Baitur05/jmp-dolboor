@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
 
 const STYLE: Record<string, { pill: string; dot: string }> = {
-  PENDING: { pill: "bg-blue/10 text-blue", dot: "bg-blue live-dot" },
-  ACCEPTED: { pill: "bg-success/10 text-success", dot: "bg-success" },
-  NEEDS_REVISION: { pill: "bg-accent/25 text-warning", dot: "bg-warning" },
-  REJECTED: { pill: "bg-danger/10 text-danger", dot: "bg-danger" },
-  WITHDRAWN: { pill: "bg-ink/5 text-muted", dot: "bg-muted" },
+  PENDING: { pill: "bg-[color-mix(in_oklab,var(--jmp-blue)_12%,white)] text-blue", dot: "bg-blue live-dot" },
+  ACCEPTED: { pill: "bg-[color-mix(in_oklab,var(--jmp-success)_12%,white)] text-success", dot: "bg-success" },
+  NEEDS_REVISION: { pill: "bg-[color-mix(in_oklab,var(--jmp-accent)_30%,white)] text-warning", dot: "bg-warning" },
+  REJECTED: { pill: "bg-[color-mix(in_oklab,var(--jmp-danger)_10%,white)] text-danger", dot: "bg-danger" },
+  WITHDRAWN: { pill: "bg-[color-mix(in_oklab,var(--jmp-ink)_6%,white)] text-muted", dot: "bg-muted" },
 };
 
 export async function StatusBadge({ status }: { status: string }) {

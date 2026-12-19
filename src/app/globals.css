@@ -23,6 +23,15 @@
   --jmp-bronze: #c27a45;
 }
 
+/* ТЗ: текст не меньше 16 px. Мелкие ступени шкалы Tailwind поднимаем до 16 px;
+   иерархия держится на весе, регистре и цвете, а не на кегле. */
+@theme {
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+}
+
 @theme inline {
   --color-night: var(--jmp-night);
   --color-ink: var(--jmp-ink);
