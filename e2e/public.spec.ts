@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 test.describe("публичные страницы", () => {
   test("главная на кыргызском, переключение на русский", async ({ browser }) => {
@@ -56,5 +56,34 @@ test.describe("публичные страницы", () => {
     expect(sw.headers()["cache-control"]).toContain("no-cache");
     await page.goto("/ru/offline");
     await expect(page.getByRole("heading", { name: "Нет подключения к интернету" })).toBeVisible();
+  });
+
+  test("заголовки безопасности: CSP, HSTS, запрет iframe", async ({ request }) => {
+    const res = await request.get("/ru");
+    const h = res.headers();
+    const csp = h["content-security-policy"];
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).not.toContain("unsafe-eval");
+    expect(h["strict-transport-security"]).toContain("max-age=");
+    expect(h["x-content-type-options"]).toBe("nosniff");
+    expect(h["x-powered-by"]).toBeUndefined();
+  });
+
+  test("экран /live обновляет данные раз в 30 секунд — одним запросом", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/ru/live");
+    await expect(page.getByText(/Обновление через 30/)).toBeVisible();
+    const refreshes: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/ru/live") && r.url().includes("_rsc=")) refreshes.push(r.url());
+    });
+    await page.clock.runFor(29_000);
+    expect(refreshes).toHaveLength(0);
+    await page.clock.runFor(2_000);
+    await expect.poll(() => refreshes.length).toBe(1);
+    await page.waitForTimeout(500);
+    expect(refreshes).toHaveLength(1);
   });
 });

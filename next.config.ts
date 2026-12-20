@@ -5,7 +5,30 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const r2Host = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).hostname : null;
 
+const isDev = process.env.NODE_ENV !== "production";
+
+/**
+ * Страницы грузят скрипты, стили, шрифты и данные только со своего домена.
+ * 'unsafe-inline' для скриптов нужен встроенным скриптам гидратации Next.js;
+ * внешние скрипты, <base>, отправка форм на чужие адреса и встраивание в iframe запрещены.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob:${r2Host ? ` https://${r2Host}` : ""}`,
+  "font-src 'self'",
+  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

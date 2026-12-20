@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { ADMIN, expectNoHorizontalScroll, login, user } from "./helpers";
 
 // Телефон (Pixel 7): страницы не шире экрана, кнопки не меньше 44 px.

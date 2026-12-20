@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -19,18 +19,23 @@ export function LiveControls({ locale, updatedAt }: { locale: string; updatedAt:
   const [offline, setOffline] = useState(false);
   const [full, setFull] = useState(false);
   const [, startTransition] = useTransition();
+  // Отсчёт хранится в ref: обновление запускается из таймера, а не из функции setState
+  // (её React может вызвать во время рендера и дважды — было бы два запроса подряд).
+  const leftRef = useRef(REFRESH_SECONDS);
 
   useEffect(() => {
     const tick = () => {
       setNow(new Date());
-      setOffline(!navigator.onLine);
-      setLeft((s) => {
-        if (s > 1) return s - 1;
-        if (!navigator.onLine) return 1; // ждём связь
+      const online = navigator.onLine;
+      setOffline(!online);
+      if (leftRef.current > 1) leftRef.current -= 1;
+      else if (online) {
+        leftRef.current = REFRESH_SECONDS;
         startTransition(() => router.refresh());
-        return REFRESH_SECONDS;
-      });
+      } // без сети ждём на 1 с
+      setLeft(leftRef.current);
     };
+    leftRef.current = REFRESH_SECONDS + 1;
     tick();
     const id = window.setInterval(tick, 1000);
     const onFull = () => setFull(!!document.fullscreenElement);

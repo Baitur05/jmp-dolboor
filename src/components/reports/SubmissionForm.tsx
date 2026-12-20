@@ -37,7 +37,9 @@ async function prepare(file: File): Promise<File> {
   return imageCompression(asFile, {
     maxWidthOrHeight: 1600,
     maxSizeMB: 1.5,
-    useWebWorker: true,
+    // В режиме worker библиотека грузит свой код с cdn.jsdelivr.net — сторонний запрос
+    // и зависание при плохой связи. Сжимаем на месте: без внешних загрузок (и CSP это запрещает).
+    useWebWorker: false,
     fileType: asFile.type === "image/png" ? "image/png" : "image/jpeg",
     initialQuality: 0.82,
   });
