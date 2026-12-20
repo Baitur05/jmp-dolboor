@@ -11,7 +11,7 @@ const TYPES: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jp
 
 export async function GET(_req: Request, ctx: RouteContext<"/uploads/[...path]">) {
   const { path: parts } = await ctx.params;
-  if (process.env.STORAGE_DRIVER === "r2") return new Response(null, { status: 404 });
+  if (process.env.STORAGE_DRIVER && process.env.STORAGE_DRIVER !== "local") return new Response(null, { status: 404 });
   // Только простые имена: без «..», скрытых файлов и разделителей
   if (!parts.every((p) => /^[\w-]+(\.[\w]+)?$/.test(p))) return new Response(null, { status: 404 });
   const type = TYPES[path.extname(parts[parts.length - 1]).toLowerCase()];

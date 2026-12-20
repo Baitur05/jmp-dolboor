@@ -1,7 +1,8 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+// Приходит уже сжатое в браузере фото (до 1,5 МБ); 4 МБ — с запасом и ниже лимита запроса Vercel (4,5 МБ)
+export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 export const MAX_PHOTOS = 10;
 
 export type ImageType = { mime: "image/jpeg" | "image/png" | "image/webp"; ext: "jpg" | "png" | "webp" };

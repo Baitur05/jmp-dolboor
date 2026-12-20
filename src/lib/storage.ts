@@ -2,11 +2,13 @@ import "server-only";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { del, put } from "@vercel/blob";
 
 /**
  * Абстракция хранилища фото.
  * - local: public/uploads (только разработка — на Vercel файловая система только для чтения);
- * - r2: Cloudflare R2 или любой S3-совместимый бакет.
+ * - r2: Cloudflare R2 или любой S3-совместимый бакет;
+ * - blob: Vercel Blob (публичное хранилище, токен BLOB_READ_WRITE_TOKEN ставит Vercel).
  */
 export interface Storage {
   put(key: string, body: Uint8Array, contentType: string): Promise<{ url: string }>;
@@ -61,6 +63,23 @@ class R2Storage implements Storage {
   }
 }
 
+class BlobStorage implements Storage {
+  constructor(private token: string) {}
+  async put(key: string, body: Uint8Array, contentType: string) {
+    const res = await put(key, Buffer.from(body), {
+      access: "public",
+      contentType,
+      token: this.token,
+      addRandomSuffix: false,
+      cacheControlMaxAge: 60 * 60 * 24 * 365,
+    });
+    return { url: res.url };
+  }
+  async remove(key: string) {
+    await del(key, { token: this.token });
+  }
+}
+
 let instance: Storage | null = null;
 
 export function storage(): Storage {
@@ -72,6 +91,10 @@ export function storage(): Storage {
       throw new Error("R2 storage is not configured");
     }
     instance = new R2Storage(R2_BUCKET, R2_PUBLIC_URL, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY);
+  } else if (driver === "blob") {
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!token) throw new Error("Vercel Blob storage is not configured");
+    instance = new BlobStorage(token);
   } else {
     instance = new LocalStorage();
   }

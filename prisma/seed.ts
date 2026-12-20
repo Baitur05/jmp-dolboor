@@ -7,7 +7,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { earnedBadges } from "../src/lib/domain/badges";
@@ -248,13 +248,11 @@ async function main() {
     { team: 5, task: "winter-help", ago: 1, status: "PENDING", text: "4 карыяга отун ташып бердик." },
     { team: 4, task: "photo-contest", ago: 20, status: "NEEDS_REVISION", reviewer: jury2.id, text: "Сүрөттөр." },
   ];
-  // Демо-фото для части отчётов (только локально: копируем фикстуры в public/uploads/seed)
-  const seedDir = path.join(process.cwd(), "public", "uploads", "seed");
-  mkdirSync(seedDir, { recursive: true });
+  // Демо-фото — статичные файлы из public/demo (в репозитории): сид ничего не загружает наружу
   const demoPhotos = ["photo1.jpg", "photo2.jpg"].map((f) => {
-    const src = path.join(process.cwd(), "e2e", "fixtures", f);
-    copyFileSync(src, path.join(seedDir, f));
-    return { url: `/uploads/seed/${f}`, key: `seed/${f}`, sha256: createHash("sha256").update(readFileSync(src)).digest("hex"), size: statSync(src).size };
+    const src = path.join(process.cwd(), "public", "demo", f);
+    const bytes = readFileSync(src);
+    return { url: `/demo/${f}`, key: `demo/${f}`, sha256: createHash("sha256").update(bytes).digest("hex"), size: statSync(src).size };
   });
   let photoTurn = 0;
   const acceptedPerTask: Record<string, number> = {};

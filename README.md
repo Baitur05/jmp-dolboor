@@ -151,64 +151,68 @@ PW_CHANNEL=chrome npm run test:e2e
 - Заголовки безопасности (HSTS, `X-Frame-Options`, `nosniff` и др.) — в `next.config.ts`.
 - Service worker не сохраняет кабинет, админку, вход и API.
 
-## Развёртывание: Vercel + Neon + Cloudflare R2
+## Развёртывание: Vercel + Neon + Vercel Blob
 
-### 1. База — Neon (или Supabase)
+Всё подключается внутри Vercel; Cloudflare R2 — запасной вариант (ниже).
 
-1. Создайте проект в [Neon](https://neon.tech), регион — ближайший (например, Frankfurt).
-2. Скопируйте строку подключения **с пулом соединений** (в адресе есть `-pooler`) — это `DATABASE_URL`.
-   Добавьте в конец `?sslmode=require`, если его нет.
-3. Примените миграции со своего компьютера:
+### 1. Проект в Vercel
 
-   ```bash
-   DATABASE_URL="строка-подключения-neon" npx prisma migrate deploy
-   ```
+Импортируйте репозиторий в Vercel. Сборку задаёт `vercel.json`: перед `next build` выполняется
+`prisma migrate deploy` (часть страниц собирается заранее и читает базу), регион функций — Frankfurt.
 
-**Supabase** вместо Neon: Project Settings → Database → Connection string → режим
-**Transaction pooler** (порт 6543). Миграции выполняйте через **Session pooler** или прямое подключение.
+### 2. База — Neon
 
-### 2. Фото — Cloudflare R2
+Проект → Storage → Neon (Create), регион — Frankfurt. Vercel сам добавит `DATABASE_URL`
+(через пул соединений — для сайта) и `DATABASE_URL_UNPOOLED` (прямое — для миграций).
 
-1. Cloudflare → R2 → Create bucket, например `jmp-media`.
-2. Bucket → Settings → Public access: подключите свой домен (например, `media.jmp.kg`) или включите
-   адрес `r2.dev`. Этот адрес — `R2_PUBLIC_URL`.
-3. R2 → Manage API tokens → Create token с правом **Object Read & Write** только на этот бакет.
-   Сохраните Access Key ID и Secret Access Key.
-4. Account ID — на главной странице R2.
+**Supabase** вместо Neon: `DATABASE_URL` — **Transaction pooler** (порт 6543),
+`DATABASE_URL_UNPOOLED` — **Session pooler** или прямое подключение.
 
-Фото загружаются через сервер сайта, поэтому CORS для бакета не нужен. Браузер сжимает фото
-до ~1,5 МБ перед отправкой, это укладывается в лимит Vercel на размер запроса (4,5 МБ).
+### 3. Фото — Vercel Blob
 
-### 3. Сайт — Vercel
+Проект → Storage → Blob (Create), доступ **Public**. Vercel добавит `BLOB_READ_WRITE_TOKEN`.
+Фото загружаются через сервер сайта; браузер сжимает их до ~1,5 МБ, сервер принимает до 4 МБ —
+ниже лимита Vercel на размер запроса (4,5 МБ).
 
-1. Импортируйте репозиторий в Vercel (Framework: Next.js).
-2. Settings → Environment Variables (Production):
+### 4. Переменные окружения (Settings → Environment Variables, Production)
 
-   | Переменная | Значение |
-   | --- | --- |
-   | `DATABASE_URL` | строка подключения Neon с пулом |
-   | `AUTH_SECRET` | `openssl rand -base64 32` — свой для продакшена |
-   | `AUTH_TRUST_HOST` | `true` |
-   | `APP_URL` | адрес сайта, например `https://jmp.kg` |
-   | `STORAGE_DRIVER` | `r2` |
-   | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | из шага 2 |
+| Переменная | Значение |
+| --- | --- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | добавит Neon (шаг 2) |
+| `BLOB_READ_WRITE_TOKEN` | добавит Blob (шаг 3) |
+| `STORAGE_DRIVER` | `blob` |
+| `AUTH_SECRET` | `openssl rand -base64 32` — свой для продакшена |
+| `AUTH_TRUST_HOST` | `true` |
+| `APP_URL` | адрес сайта, например `https://jmp-dolboor.vercel.app` |
 
-   Переменные `SEED_*` и `DATABASE_URL_TEST` в продакшене не нужны.
-3. Чтобы миграции применялись при каждом деплое, в Settings → Build & Development Settings
-   задайте Build Command:
+Переменные `SEED_*` и `DATABASE_URL_TEST` в продакшене не нужны. После изменения переменных
+сделайте Redeploy. Домен: Settings → Domains; HTTPS Vercel включит сам.
 
-   ```bash
-   npx prisma migrate deploy && npm run build
-   ```
+**Cloudflare R2 вместо Blob:** создайте бакет, включите публичный доступ (свой домен или `r2.dev` —
+это `R2_PUBLIC_URL`), токен с правом Object Read & Write на этот бакет. Задайте `STORAGE_DRIVER=r2`
+и `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`.
 
-4. Deploy. Затем Settings → Domains — подключите домен; HTTPS Vercel включит сам.
+### Демо-данные (по желанию)
 
-### 4. Первый администратор
-
-Сид в продакшене запрещён. Создайте администратора скриптом со своего компьютера:
+Чтобы показать сайт до начала конкурса, можно заполнить базу демо-командами со своего компьютера.
+Сид **удаляет всё** в базе, поэтому только для пустой или демонстрационной базы. Демо-фото лежат
+в `public/demo/`, сид ничего не загружает наружу. Пароли задайте свои в `.env.production.local`
+(файл не попадает в git):
 
 ```bash
-DATABASE_URL="строка-подключения-neon" npx tsx scripts/create-admin.ts --login admin --name "Имя Фамилия"
+vercel env pull .env.production.local
+# допишите в него SEED_ADMIN_LOGIN, SEED_ADMIN_PASSWORD, SEED_DEFAULT_PASSWORD
+npx dotenv run -f .env.production.local -- npx prisma db seed
+```
+
+Перед настоящим конкурсом пересоздайте базу и заведите администратора (шаг ниже).
+
+### Первый администратор
+
+Для настоящего конкурса сид не нужен — создайте администратора скриптом со своего компьютера:
+
+```bash
+DATABASE_URL="строка-подключения" npx tsx scripts/create-admin.ts --login admin --name "Имя Фамилия"
 ```
 
 Пароль выводится один раз — смените его после первого входа. Дальше всё делается в «Управлении»:

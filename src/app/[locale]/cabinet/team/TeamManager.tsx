@@ -43,7 +43,7 @@ export function TeamManager({
     setLogoUploading(true);
     try {
       const imageCompression = (await import("browser-image-compression")).default;
-      const small = await imageCompression(file, { maxWidthOrHeight: 512, maxSizeMB: 0.5, useWebWorker: true });
+      const small = await imageCompression(file, { maxWidthOrHeight: 512, maxSizeMB: 0.5, useWebWorker: false });
       const body = new FormData();
       body.append("file", small, small.name || "logo.png");
       const res = await fetch("/api/upload?kind=logo", { method: "POST", body });

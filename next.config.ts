@@ -5,6 +5,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const r2Host = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).hostname : null;
 
+// Фото в Vercel Blob отдаются с поддомена *.public.blob.vercel-storage.com
+const blobHost = "*.public.blob.vercel-storage.com";
+
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
@@ -16,7 +19,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${r2Host ? ` https://${r2Host}` : ""}`,
+  `img-src 'self' data: blob: https://${blobHost}${r2Host ? ` https://${r2Host}` : ""}`,
   "font-src 'self'",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "worker-src 'self' blob:",
@@ -51,8 +54,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: r2Host ? [{ protocol: "https", hostname: r2Host }] : [],
-    localPatterns: [{ pathname: "/uploads/**" }, { pathname: "/brand/**" }],
+    remotePatterns: [{ protocol: "https", hostname: blobHost }, ...(r2Host ? [{ protocol: "https" as const, hostname: r2Host }] : [])],
+    localPatterns: [{ pathname: "/uploads/**" }, { pathname: "/brand/**" }, { pathname: "/demo/**" }],
   },
   async headers() {
     return [
