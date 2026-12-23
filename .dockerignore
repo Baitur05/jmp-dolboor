@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-e2e
+.git
+.env*
+!.env.example
+public/uploads/*
+!public/uploads/.gitkeep
+test-results
+playwright-report
+src/generated

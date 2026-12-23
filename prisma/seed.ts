@@ -5,12 +5,12 @@
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
 import { createHash } from "node:crypto";
 import { readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { earnedBadges } from "../src/lib/domain/badges";
+import { hashPassword } from "../src/lib/password";
 
 if (process.env.NODE_ENV === "production" && process.env.ALLOW_SEED !== "1") {
   console.error("Seed refused in production (set ALLOW_SEED=1 to override).");
@@ -60,8 +60,8 @@ async function wipe() {
 
 async function main() {
   await wipe();
-  const hashAdmin = await bcrypt.hash(adminPassword!, 12);
-  const hashDefault = await bcrypt.hash(defaultPassword!, 12);
+  const hashAdmin = await hashPassword(adminPassword!);
+  const hashDefault = await hashPassword(defaultPassword!);
 
   // --- Районы ---
   const districtData = [

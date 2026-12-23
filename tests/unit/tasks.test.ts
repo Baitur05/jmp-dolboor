@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, daysLeft, isReviewOverdue, seasonProgress, submissionAvailability } from "@/lib/domain/tasks";
+import { businessDaysBetween, daysLeft, isReviewOverdue, isTaskOpen, pickTaskKind, seasonProgress, submissionAvailability } from "@/lib/domain/tasks";
 
 const d = (s: string) => new Date(s);
 
@@ -44,5 +44,30 @@ describe("доступность задания", () => {
   it("аудитория", () => {
     expect(submissionAvailability({ ...task, audience: "PARLIAMENTS" }, team, 0, now)).toBe("AUDIENCE");
     expect(submissionAvailability({ ...task, audience: "DISTRICT", districtId: "d2" }, team, 0, now)).toBe("AUDIENCE");
+  });
+});
+
+describe("какую вкладку открыть в категории", () => {
+  const now = d("2026-01-15");
+  const deadline = { status: "PUBLISHED" as const, kind: "DEADLINE" as const, startsAt: d("2026-01-01"), endsAt: d("2026-02-01") };
+  const ended = { ...deadline, endsAt: d("2026-01-10") };
+  const open = { ...deadline, kind: "OPEN" as const, endsAt: null };
+  it("открытым считается опубликованное, начатое и не истёкшее задание", () => {
+    expect(isTaskOpen(deadline, now)).toBe(true);
+    expect(isTaskOpen(open, now)).toBe(true);
+    expect(isTaskOpen(ended, now)).toBe(false);
+    expect(isTaskOpen({ ...deadline, status: "FINISHED" }, now)).toBe(false);
+    expect(isTaskOpen({ ...deadline, startsAt: d("2026-01-20") }, now)).toBe(false);
+  });
+  it("вкладка с заданиями, которые можно выполнить, важнее пустой и законченной", () => {
+    expect(pickTaskKind("", [deadline, open], now)).toBe("DEADLINE");
+    expect(pickTaskKind("", [open], now)).toBe("OPEN");
+    expect(pickTaskKind("", [ended, open], now)).toBe("OPEN");
+    expect(pickTaskKind("", [ended], now)).toBe("DEADLINE");
+    expect(pickTaskKind("", [], now)).toBe("DEADLINE");
+  });
+  it("выбранная вкладка сохраняется, посторонние значения не учитываются", () => {
+    expect(pickTaskKind("DEADLINE", [open], now)).toBe("DEADLINE");
+    expect(pickTaskKind("мусор", [open], now)).toBe("OPEN");
   });
 });

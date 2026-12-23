@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { CATEGORY_ICONS } from "@/lib/domain/categories";
 import { bishkekDate, fields, FormError, id, int, ok, optId, text, toFormError, type FormState } from "@/lib/admin/form";
 import { audit } from "@/lib/audit";
 import { readableWithWhite } from "@/lib/domain/color";
@@ -253,7 +254,7 @@ const catalog = {
     id: optId,
     nameKy: text(2, 80).transform(clean),
     nameRu: text(2, 80).transform(clean),
-    icon: z.enum(["leaf", "run", "book", "hands", "camera", "yurt"]),
+    icon: z.enum(CATEGORY_ICONS),
     color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     order: int(0, 999),
   }),
@@ -311,3 +312,38 @@ export async function deleteCatalogAction(_: FormState, fd: FormData): Promise<F
   }
 }
 
+/* ---------- Сообщения с формы «Контакты» ---------- */
+
+export async function setMessageHandledAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const actor = await requireAdmin();
+    const input = z.object({ id, handled: z.enum(["1", "0"]) }).parse(fields(fd));
+    await db.$transaction(async (tx) => {
+      const handled = input.handled === "1";
+      const { count } = await tx.contactMessage.updateMany({ where: { id: input.id }, data: { handledAt: handled ? new Date() : null } });
+      if (!count) throw new FormError("NOT_FOUND");
+      await audit(tx, { userId: actor.id, action: handled ? "message.handled" : "message.reopen", entity: "ContactMessage", entityId: input.id });
+    });
+    revalidatePath("/[locale]/admin", "layout");
+    return ok();
+  } catch (e) {
+    return toFormError(e);
+  }
+}
+
+/** В журнал текст и контакты не копируем: удаление должно убирать личные данные. */
+export async function deleteMessageAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const actor = await requireAdmin();
+    const input = z.object({ id }).parse(fields(fd));
+    await db.$transaction(async (tx) => {
+      const { count } = await tx.contactMessage.deleteMany({ where: { id: input.id } });
+      if (!count) throw new FormError("NOT_FOUND");
+      await audit(tx, { userId: actor.id, action: "message.delete", entity: "ContactMessage", entityId: input.id });
+    });
+    revalidatePath("/[locale]/admin", "layout");
+    return ok();
+  } catch (e) {
+    return toFormError(e);
+  }
+}

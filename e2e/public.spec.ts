@@ -47,6 +47,23 @@ test.describe("публичные страницы", () => {
     await expect(page.getByText("Стартовал сезон 2026–2027")).toBeVisible();
   });
 
+  test("каждая категория с главной открывает свои активные задания", async ({ page }) => {
+    await page.goto("/ru");
+    const links = page.locator('section[aria-labelledby="categories"] li a');
+    const names = await links.locator("span.hyphens-auto").allInnerTexts();
+    expect(names.length).toBeGreaterThanOrEqual(6);
+    for (const [i, name] of names.entries()) {
+      await page.goto("/ru");
+      await links.nth(i).click();
+      await expect(page).toHaveURL(/\/ru\/tasks\?category=/);
+      const rows = page.locator('main li a[href*="/tasks/c"]');
+      await expect(rows.first(), name).toBeVisible();
+      for (const text of await rows.allInnerTexts()) expect(text, name).toContain(name);
+      // Первое задание ещё можно выполнить
+      await expect(rows.first(), name).not.toContainText("Срок истёк");
+    }
+  });
+
   test("PWA: манифест, service worker, офлайн-страница", async ({ request, page }) => {
     const manifest = await (await request.get("/manifest.webmanifest")).json();
     expect(manifest.display).toBe("standalone");

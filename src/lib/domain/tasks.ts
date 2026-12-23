@@ -54,6 +54,29 @@ export function submissionAvailability(
   return "OK";
 }
 
+type TaskWindow = Pick<TaskForAvailability, "status" | "kind"> & { startsAt: Date | string; endsAt: Date | string | null };
+
+/** Задание, по которому сейчас принимают отчёты. */
+export function isTaskOpen(task: TaskWindow, now: Date = new Date()) {
+  return (
+    task.status === "PUBLISHED" &&
+    new Date(task.startsAt) <= now &&
+    (task.kind === "OPEN" || !task.endsAt || new Date(task.endsAt) >= now)
+  );
+}
+
+/**
+ * Какую вкладку показать: выбранную, а если её не выбирали — ту, где есть действующие задания.
+ * Иначе категория, в которой только открытые задания, выглядела бы пустой.
+ */
+export function pickTaskKind(requested: string, tasks: TaskWindow[], now: Date = new Date()): "DEADLINE" | "OPEN" {
+  if (requested === "OPEN" || requested === "DEADLINE") return requested;
+  const has = (kind: "DEADLINE" | "OPEN", open: boolean) => tasks.some((t) => t.kind === kind && (!open || isTaskOpen(t, now)));
+  if (has("DEADLINE", true)) return "DEADLINE";
+  if (has("OPEN", true)) return "OPEN";
+  return has("DEADLINE", false) || !has("OPEN", false) ? "DEADLINE" : "OPEN";
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function daysLeft(endsAt: Date, now: Date = new Date()) {

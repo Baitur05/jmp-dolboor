@@ -152,3 +152,12 @@ describe("safeNextPath", () => {
     expect(safeNextPath(undefined)).toBeNull();
   });
 });
+
+describe("повторная проверка после апелляции", () => {
+  it("первый проверяющий больше не решает судьбу отчёта, остальные решают", () => {
+    const again = sub({ excludedReviewerId: "j1" });
+    expect(canReviewSubmission(actor({ id: "j1", role: "JURY" }), again)).toBe(false);
+    expect(canReviewSubmission(actor({ id: "j2", role: "JURY" }), again)).toBe(true);
+    expect(canReviewSubmission(actor({ id: "j1", role: "ADMIN" }), again)).toBe(true);
+  });
+});

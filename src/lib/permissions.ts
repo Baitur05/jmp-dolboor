@@ -25,6 +25,8 @@ export type TeamRef = {
 export type SubmissionRef = {
   teamId: string;
   status: "PENDING" | "ACCEPTED" | "NEEDS_REVISION" | "REJECTED" | "WITHDRAWN";
+  /** Отклонил отчёт до удовлетворённой апелляции — повторно не проверяет. */
+  excludedReviewerId?: string | null;
   task: { categoryId: string };
   team: { schoolId: string; districtId: string };
 };
@@ -100,12 +102,14 @@ export function canAppeal(actor: Actor | null, team: TeamRef, sub: Pick<Submissi
  * Проверка отчёта.
  * - admin — любой отчёт;
  * - jury — только по назначенным категориям/районам (пустой список = все),
- *   и никогда команды своей школы (конфликт интересов).
+ *   никогда команды своей школы (конфликт интересов)
+ *   и не тот, чьё решение отменила апелляция.
  */
 export function canReviewSubmission(actor: Actor | null, sub: SubmissionRef): boolean {
   if (!actor) return false;
   if (actor.role === "ADMIN") return true;
   if (actor.role !== "JURY") return false;
+  if (sub.excludedReviewerId === actor.id) return false;
   if (actor.schoolId && actor.schoolId === sub.team.schoolId) return false;
   const catOk = actor.juryCategoryIds.length === 0 || actor.juryCategoryIds.includes(sub.task.categoryId);
   const distOk = actor.juryDistrictIds.length === 0 || actor.juryDistrictIds.includes(sub.team.districtId);

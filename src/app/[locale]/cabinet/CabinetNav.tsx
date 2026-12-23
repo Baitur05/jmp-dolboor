@@ -11,6 +11,7 @@ const ITEMS = [
   ["points", "/cabinet/points"],
   ["team", "/cabinet/team"],
   ["notifications", "/cabinet/notifications"],
+  ["account", "/cabinet/account"],
 ] as const;
 
 /** Навигация кабинета — горизонтальные «пилюли», на телефоне прокручиваются. */

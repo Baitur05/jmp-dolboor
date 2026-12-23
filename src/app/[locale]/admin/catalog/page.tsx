@@ -4,10 +4,10 @@ import { Editor, Field, Section, Title } from "@/components/admin/ui";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { deleteCatalogAction, saveCatalogAction } from "@/lib/actions/admin-content";
 import { db } from "@/lib/db";
+import { CATEGORY_ICONS } from "@/lib/domain/categories";
 import { loc } from "@/lib/i18n-helpers";
 import { requireAdminPage } from "@/lib/queries/admin";
 
-const ICONS = ["leaf", "run", "book", "hands", "camera", "yurt"] as const;
 type Kind = "district" | "school" | "category" | "level";
 
 export default async function AdminCatalogPage() {
@@ -78,7 +78,7 @@ export default async function AdminCatalogPage() {
       {nameFields(c)}
       <Field label={t("fields.icon")}>
         <select name="icon" defaultValue={c?.icon ?? "leaf"} className="field">
-          {ICONS.map((i) => <option key={i} value={i}>{i}</option>)}
+          {CATEGORY_ICONS.map((i) => <option key={i} value={i}>{i}</option>)}
         </select>
       </Field>
       <Field label={t("fields.color")} hint={t("catalog.colorHint")}>

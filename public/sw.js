@@ -8,7 +8,7 @@
  * - Кабинет, админка, вход, API и действия — только сеть, ничего личного не кешируется.
  * - Без сети и без копии — офлайн-страница на языке запроса.
  */
-const VERSION = "v1";
+const VERSION = "v4";
 const STATIC = `jmp-static-${VERSION}`;
 const PAGES = `jmp-pages-${VERSION}`;
 const MEDIA = `jmp-media-${VERSION}`;

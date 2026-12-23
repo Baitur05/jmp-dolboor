@@ -22,7 +22,7 @@ export default async function OfflinePage({ params }: PageProps<"/[locale]/offli
       <MountainContour className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full text-white/10" />
       <div className="container-page relative flex flex-1 flex-col justify-center py-16">
         <span className="text-white [&_.text-muted]:text-white/60">
-          <Logo />
+          <Logo onDark />
         </span>
         <h1 className="display mt-10 max-w-2xl text-5xl sm:text-7xl">{t("title")}</h1>
         <p className="mt-5 max-w-xl text-lg text-white/80">{t("text")}</p>

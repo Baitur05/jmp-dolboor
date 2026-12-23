@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { canManageTeam, canSubmitReport } from "@/lib/permissions";
 import { AuthError, requireRole } from "@/lib/session";
+import { cleanupUploads, registerUpload } from "@/lib/services/uploads";
 import { storage } from "@/lib/storage";
 import { MAX_PHOTO_BYTES, sha256Hex, signUpload, sniffImage } from "@/lib/uploads";
 
@@ -53,7 +54,10 @@ export async function POST(req: Request) {
 
   const sha256 = sha256Hex(bytes);
   const key = `${kind === "logo" ? "logos" : "submissions"}/${team.id.toLowerCase()}/${sha256}.${type.ext}`;
+  if (!(await registerUpload(db, team.id, key))) return NextResponse.json({ error: "daily_limit" }, { status: 429 });
   const { url } = await storage().put(key, bytes, type.mime);
+  // Уборка брошенных загрузок — после ответа, чтобы не задерживать пользователя
+  after(() => cleanupUploads(db, storage()).catch((e) => console.error("uploads cleanup", e)));
   const uploaded = { key, url, sha256, size: bytes.length };
   return NextResponse.json({ ...uploaded, token: signUpload(uploaded, actor.id) });
 }

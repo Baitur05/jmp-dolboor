@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
@@ -9,6 +10,8 @@ import { canManageTeam } from "@/lib/permissions";
 import { TAGS } from "@/lib/queries/rating";
 import { cleanText } from "@/lib/sanitize";
 import { AuthError, requireRole } from "@/lib/session";
+import { removeUnusedFiles } from "@/lib/services/uploads";
+import { storage } from "@/lib/storage";
 import { slugify } from "@/lib/translit";
 import { logoFileSchema, verifyUpload } from "@/lib/uploads";
 
@@ -69,6 +72,9 @@ export async function updateTeamProfile(input: z.infer<typeof profileSchema>): P
         after: { motto: after.motto, membersCanSubmit: after.membersCanSubmit, logoUrl: after.logoUrl },
       });
     });
+    // Прежний логотип больше не нужен
+    const oldKey = logo && team.logoUrl?.match(/logos\/[a-z0-9]+\/[a-f0-9]{64}\.(jpg|png|webp)$/)?.[0];
+    if (oldKey) after(() => removeUnusedFiles(db, storage(), [oldKey]).catch((e) => console.error("logo cleanup", e)));
     refresh();
     return { ok: true };
   } catch (e) {
@@ -148,8 +154,10 @@ export async function resetMemberPassword(input: z.infer<typeof memberRef>): Pro
     const user = await db.user.findUnique({ where: { id: parsed.data.userId } });
     if (!user || user.teamId !== team.id || user.id === actor.id) return { ok: false, error: "NOT_FOUND" };
     const password = generatePassword();
+    const passwordHash = await hashPassword(password);
     await db.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(password) } });
+      // Новая версия сессии: кто уже вошёл со старым паролем, выходит сразу
+      await tx.user.update({ where: { id: user.id }, data: { passwordHash, sessionVersion: { increment: 1 } } });
       await audit(tx, { userId: actor.id, action: "user.password.reset", entity: "User", entityId: user.id });
     });
     return { ok: true, credentials: { login: user.login, password, name: user.name } };

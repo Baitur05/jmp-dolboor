@@ -101,7 +101,7 @@ export function SubmissionForm({
         body.append("file", ready, ready.name || "photo.jpg");
         const res = await fetch("/api/upload", { method: "POST", body });
         if (!res.ok) {
-          const code = res.status === 415 ? "fileType" : res.status === 413 ? "fileSize" : "upload";
+          const code = res.status === 415 ? "fileType" : res.status === 413 ? "fileSize" : res.status === 429 ? "dailyLimit" : "upload";
           update(id, { status: "error", error: t(`errors.${code}`) });
           continue;
         }

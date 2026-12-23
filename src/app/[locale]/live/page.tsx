@@ -48,7 +48,7 @@ export default async function LivePage({ params }: PageProps<"/[locale]/live">) 
 
       <header className="relative flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-[3vw] py-4">
         <div className="flex items-center gap-5 [&_.text-muted]:text-white/60">
-          <Logo />
+          <Logo onDark />
           <span aria-hidden="true" className="hidden h-10 w-px bg-white/15 md:block" />
           <div className="hidden md:block">
             <h1 className="text-xl font-extrabold">{t("title")}</h1>

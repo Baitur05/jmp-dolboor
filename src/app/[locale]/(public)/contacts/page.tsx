@@ -20,11 +20,11 @@ export default async function ContactsPage({ params }: PageProps<"/[locale]/cont
         <dl className="mt-4 grid gap-4">
           <div>
             <dt className="text-sm text-muted">{t("phone")}</dt>
-            <dd><a className="link" href="tel:+996000000000">+996 (000) 00-00-00</a></dd>
+            <dd><a className="link py-3" href="tel:+996000000000">+996 (000) 00-00-00</a></dd>
           </div>
           <div>
             <dt className="text-sm text-muted">{t("email")}</dt>
-            <dd><a className="link" href="mailto:info@jmp.kg">info@jmp.kg</a></dd>
+            <dd><a className="link py-3" href="mailto:info@jmp.kg">info@jmp.kg</a></dd>
           </div>
         </dl>
       </section>

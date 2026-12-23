@@ -16,7 +16,7 @@ export default async function AdminTaskPage({ params }: PageProps<"/[locale]/adm
   if (id !== "new" && !task) notFound();
   return (
     <div>
-      <Link href="/admin/tasks" className="link">← {t("nav.tasks")}</Link>
+      <Link href="/admin/tasks" className="link py-3">← {t("nav.tasks")}</Link>
       <div className="mt-4">
         <Title>{task ? t("tasks.edit") : t("tasks.new")}</Title>
       </div>

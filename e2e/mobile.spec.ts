@@ -14,6 +14,34 @@ test.describe("телефон", () => {
     expect(box!.height).toBeGreaterThanOrEqual(44);
   });
 
+  test("меню открывается, ведёт на страницу и закрывается", async ({ page }) => {
+    await page.goto("/ru");
+    await page.getByRole("button", { name: "Меню" }).click();
+    const menu = page.locator("#mobile-menu");
+    await menu.getByRole("link", { name: "Контакты" }).click();
+    await expect(page).toHaveURL(/\/ru\/contacts$/);
+    await expect(menu).toBeHidden();
+    await page.getByRole("button", { name: "Меню" }).click();
+    await page.getByRole("button", { name: "Закрыть" }).click();
+    await expect(menu).toBeHidden();
+  });
+
+  test("баллы в таблице рейтинга видны целиком", async ({ page }) => {
+    await page.goto("/ru/rating");
+    const cells = await page.locator("tbody tr td:nth-child(4)").evaluateAll((els) =>
+      els.map((c) => {
+        const r = document.createRange();
+        r.selectNodeContents(c);
+        return { lines: r.getClientRects().length, right: r.getBoundingClientRect().right, frame: c.closest("table")!.parentElement!.getBoundingClientRect().right };
+      }),
+    );
+    expect(cells.length).toBeGreaterThan(0);
+    for (const c of cells) {
+      expect(c.lines).toBe(1);
+      expect(c.right).toBeLessThanOrEqual(c.frame);
+    }
+  });
+
   test("кабинет капитана", async ({ page }) => {
     await login(page, user("cap2"));
     for (const url of ["/ru/cabinet", "/ru/cabinet/tasks", "/ru/cabinet/reports", "/ru/cabinet/points"]) {

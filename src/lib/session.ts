@@ -13,6 +13,7 @@ export class AuthError extends Error {
 /**
  * Текущий пользователь, загруженный из БД (а не только из JWT):
  * смена роли или блокировка применяются сразу, без перелогина.
+ * Сброс и смена пароля увеличивают sessionVersion — прежние сессии перестают действовать.
  */
 export const getActor = cache(async (): Promise<Actor | null> => {
   const session = await auth();
@@ -22,7 +23,7 @@ export const getActor = cache(async (): Promise<Actor | null> => {
     where: { id },
     include: { juryCategories: { select: { id: true } }, juryDistricts: { select: { id: true } } },
   });
-  if (!user || !user.isActive) return null;
+  if (!user || !user.isActive || user.sessionVersion !== session.user.sessionVersion) return null;
   return {
     id: user.id,
     role: user.role as Role,

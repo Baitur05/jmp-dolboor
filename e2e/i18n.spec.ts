@@ -38,3 +38,19 @@ for (const lang of ["ky", "ru"] as const) {
     });
   });
 }
+
+test("кыргызские буквы в заголовках — из шрифта сайта, без подмены", async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  for (const url of ["/ky/about", "/ky/news", "/ky/tasks", "/ky/rating"]) {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "main .display, main h1, main h2" });
+    for (const nodeId of nodeIds) {
+      const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+      for (const f of fonts) expect(f.familyName, url).toMatch(/^Golos/);
+    }
+  }
+});

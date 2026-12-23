@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
@@ -15,6 +16,8 @@ import {
 } from "@/lib/permissions";
 import { cleanText, cleanUrl } from "@/lib/sanitize";
 import { AuthError, requireRole } from "@/lib/session";
+import { removeUnusedFiles, uploadsAvailable } from "@/lib/services/uploads";
+import { storage } from "@/lib/storage";
 import { serializable } from "@/lib/tx";
 import { MAX_PHOTOS, uploadedFileSchema, verifyUpload } from "@/lib/uploads";
 
@@ -144,6 +147,8 @@ export async function createSubmission(
 
   const checked = validateReport(parsed.data, task, actor.id);
   if (!checked.ok) return checked;
+  if (!(await uploadsAvailable(db, parsed.data.files.map((f) => f.key))))
+    return { ok: false, error: "BAD_FILE" };
 
   try {
     // Счётчик и создание в одной serializable-транзакции — нельзя обойти лимит двойным кликом.
@@ -270,13 +275,21 @@ export async function updateSubmission(
   if (sub.task.requirePhoto && totalFiles < Math.max(1, sub.task.minPhotos))
     return { ok: false, error: "PHOTOS_REQUIRED" };
   if (totalFiles > MAX_PHOTOS) return { ok: false, error: "TOO_MANY_PHOTOS" };
+  if (!(await uploadsAvailable(db, fresh.map((f) => f.key))))
+    return { ok: false, error: "BAD_FILE" };
 
-  await db.$transaction(async (tx) => {
+  const saved = await db.$transaction(async (tx) => {
+    // Захватываем отчёт, только если статус прежний: жюри могло решить раньше нас
+    const { count } = await tx.submission.updateMany({
+      where: { id, status: sub.status },
+      data: { status: "PENDING" },
+    });
+    if (count === 0) return false;
     await tx.submissionFile.deleteMany({
       where: { submissionId: id, id: { notIn: [...keptIds] } },
     });
     const updated = await tx.submission.update({
-      where: { id, status: sub.status }, // защита от гонки со сменой статуса жюри
+      where: { id },
       data: {
         text: checked.text,
         videoUrl: checked.videoUrl,
@@ -306,7 +319,18 @@ export async function updateSubmission(
       before: { status: sub.status, text: sub.text, files: sub.files.length },
       after: { status: updated.status, text: updated.text, files: totalFiles },
     });
+    return true;
   });
+  if (!saved) return { ok: false, error: "WRONG_STATUS" };
+  const dropped = sub.files
+    .filter((f) => !keptIds.has(f.id))
+    .map((f) => f.storageKey);
+  if (dropped.length)
+    after(() =>
+      removeUnusedFiles(db, storage(), dropped).catch((e) =>
+        console.error("report files cleanup", e),
+      ),
+    );
   revalidatePath("/[locale]/cabinet", "layout");
   return { ok: true, id };
 }
@@ -328,11 +352,12 @@ export async function withdrawSubmission(
       ok: false,
       error: sub.status === "PENDING" ? "FORBIDDEN" : "WRONG_STATUS",
     };
-  await db.$transaction(async (tx) => {
-    await tx.submission.update({
+  const done = await db.$transaction(async (tx) => {
+    const { count } = await tx.submission.updateMany({
       where: { id, status: "PENDING" },
       data: { status: "WITHDRAWN" },
     });
+    if (count === 0) return false;
     await audit(tx, {
       userId: actor.id,
       action: "submission.withdraw",
@@ -341,7 +366,9 @@ export async function withdrawSubmission(
       before: { status: "PENDING" },
       after: { status: "WITHDRAWN" },
     });
+    return true;
   });
+  if (!done) return { ok: false, error: "WRONG_STATUS" };
   revalidatePath("/[locale]/cabinet", "layout");
   return { ok: true, id };
 }
@@ -370,15 +397,16 @@ export async function appealSubmission(
       ok: false,
       error: sub.status === "REJECTED" ? "FORBIDDEN" : "WRONG_STATUS",
     };
-  await db.$transaction(async (tx) => {
-    await tx.submission.update({
-      where: { id, appealUsed: false },
+  const sent = await db.$transaction(async (tx) => {
+    const { count } = await tx.submission.updateMany({
+      where: { id, appealUsed: false, status: "REJECTED" },
       data: {
         appealUsed: true,
         appealStatus: "PENDING",
         appealText: cleanText(parsed.data),
       },
     });
+    if (count === 0) return false;
     await audit(tx, {
       userId: actor.id,
       action: "submission.appeal",
@@ -387,7 +415,9 @@ export async function appealSubmission(
       before: { appealStatus: sub.appealStatus },
       after: { appealStatus: "PENDING" },
     });
+    return true;
   });
+  if (!sent) return { ok: false, error: "APPEAL_USED" };
   revalidatePath("/[locale]/cabinet", "layout");
   return { ok: true, id };
 }

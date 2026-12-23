@@ -63,7 +63,7 @@ export const getCategoriesWithCounts = unstable_cache(
                 status: "PUBLISHED",
                 season: { status: "ACTIVE" },
                 startsAt: { lte: now },
-                OR: [{ endsAt: null }, { endsAt: { gte: now } }],
+                OR: [{ kind: "OPEN" }, { endsAt: null }, { endsAt: { gte: now } }],
               },
             },
           },

@@ -24,4 +24,4 @@ npx prisma migrate deploy
 npx tsx prisma/seed.ts
 rm -rf .next-e2e/cache/fetch-cache
 if [ "${E2E_SKIP_BUILD:-0}" != "1" ]; then npx next build; fi
-exec npx next start -p "$PORT"
+exec node server.mjs

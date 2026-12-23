@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
-import { daysLeft } from "@/lib/domain/tasks";
+import { daysLeft, pickTaskKind } from "@/lib/domain/tasks";
 import { formatDate, loc } from "@/lib/i18n-helpers";
 import { getCabinetTasks, requireCabinet } from "@/lib/queries/cabinet";
 import { getCategoriesWithCounts, getLevels } from "@/lib/queries/public";
@@ -12,30 +12,32 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default async function CabinetTasks({ searchParams }: PageProps<"/[locale]/cabinet/tasks">) {
   const ctx = await requireCabinet();
   const sp = await searchParams;
-  const kind = one(sp.kind) === "OPEN" ? "OPEN" : "DEADLINE";
-  const category = one(sp.category);
-  const level = one(sp.level);
-  const [t, c, locale, tasks, categories, levels] = await Promise.all([
+  const [t, p, c, locale, tasks, categories, levels] = await Promise.all([
     getTranslations("cabinet.tasks"),
+    getTranslations("tasks"),
     getTranslations("common"),
     getLocale(),
     getCabinetTasks(ctx),
     getCategoriesWithCounts(),
     getLevels(),
   ]);
-  const matches = (x: (typeof tasks)[number]) => (!category || x.categoryId === category) && (!level || x.levelId === level);
+  const category = categories.some((x) => x.id === one(sp.category)) ? one(sp.category) : "";
+  const level = levels.some((x) => x.id === one(sp.level)) ? one(sp.level) : "";
+  const matching = tasks.filter((x) => (!category || x.categoryId === category) && (!level || x.levelId === level));
+  const kind = pickTaskKind(one(sp.kind), matching);
   const counts = {
-    DEADLINE: tasks.filter((x) => x.kind === "DEADLINE" && matches(x)).length,
-    OPEN: tasks.filter((x) => x.kind === "OPEN" && matches(x)).length,
+    DEADLINE: matching.filter((x) => x.kind === "DEADLINE").length,
+    OPEN: matching.filter((x) => x.kind === "OPEN").length,
   };
   const rank = (x: (typeof tasks)[number]) => (x.availability === "OK" ? 0 : x.inReview ? 1 : x.accepted ? 2 : 3);
-  const list = tasks.filter((x) => x.kind === kind && matches(x)).sort((a, b) => rank(a) - rank(b));
+  const list = matching.filter((x) => x.kind === kind).sort((a, b) => rank(a) - rank(b));
 
   return (
     <div>
       <h1 className="display text-4xl sm:text-5xl">{t("title")}</h1>
       <TaskFilters basePath="/cabinet/tasks" kind={kind} category={category} level={level} categories={categories} levels={levels} counts={counts} />
-      <ul className="panel mt-4 divide-y divide-ink/5 overflow-hidden">
+      {list.length === 0 && <p className="panel mt-4 p-10 text-center text-muted">{p("none")}</p>}
+      <ul className="panel mt-4 divide-y divide-ink/5 overflow-hidden empty:hidden">
         {list.map((task) => {
           const state =
             task.availability === "OK"

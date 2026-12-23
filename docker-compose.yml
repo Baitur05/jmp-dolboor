@@ -7,9 +7,40 @@ services:
       POSTGRES_PASSWORD: jmp
       POSTGRES_DB: jmp_dolboor
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jmp -d jmp_dolboor"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Весь сайт в Docker: docker compose --profile app up -d --build
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://jmp:jmp@db:5432/jmp_dolboor
+      APP_URL: http://localhost:${APP_PORT:-3000}
+      STORAGE_DRIVER: local
+      AUTH_TRUST_HOST: "true"
+      SEED_ON_START: ${SEED_ON_START:-0}
+      REBUILD: ${REBUILD:-0}
+      # 1 — только если сайт стоит за своим прокси, который задаёт X-Real-IP
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/public/uploads
+      - nextbuild:/app/.next
+
 volumes:
   pgdata:
+  uploads:
+  nextbuild:

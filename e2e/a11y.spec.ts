@@ -21,10 +21,10 @@ test("доступность: публичные страницы", async ({ pag
 
 test("доступность: кабинет", async ({ page }) => {
   await login(page, user("cap3"));
-  await check(page, ["/ru/cabinet", "/ru/cabinet/tasks", "/ru/cabinet/reports", "/ru/cabinet/points", "/ru/cabinet/team", "/ru/cabinet/notifications"]);
+  await check(page, ["/ru/cabinet", "/ru/cabinet/tasks", "/ru/cabinet/reports", "/ru/cabinet/points", "/ru/cabinet/team", "/ru/cabinet/notifications", "/ru/cabinet/account"]);
 });
 
 test("доступность: админка", async ({ page }) => {
   await login(page, ADMIN);
-  await check(page, ["/ru/admin", "/ru/admin/review", "/ru/admin/points", "/ru/admin/teams", "/ru/admin/users", "/ru/admin/tasks/new", "/ru/admin/seasons", "/ru/admin/catalog", "/ru/admin/data", "/ru/admin/audit"]);
+  await check(page, ["/ru/admin", "/ru/admin/review", "/ru/admin/points", "/ru/admin/teams", "/ru/admin/users", "/ru/admin/tasks/new", "/ru/admin/seasons", "/ru/admin/catalog", "/ru/admin/data", "/ru/admin/audit", "/ru/admin/messages", "/ru/admin/account"]);
 });

@@ -13,7 +13,7 @@ export function NavLinks({ links }: { links: { href: string; label: string }[] }
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-full px-3.5 text-base font-semibold transition-colors xl:px-4 ${
               active ? "bg-ink text-white" : "text-ink hover:bg-ink/5"
             }`}
           >

@@ -31,7 +31,7 @@ export default async function CabinetTaskPage({ params }: PageProps<"/[locale]/c
 
   return (
     <div>
-      <Link href={{ pathname: "/cabinet/tasks", query: { kind: task.kind } }} className="link">← {c("back")}</Link>
+      <Link href={{ pathname: "/cabinet/tasks", query: { kind: task.kind } }} className="link py-3">← {c("back")}</Link>
       <div className="mt-4">
         <TaskDetails
           task={{ ...task, startsAt: task.startsAt.toISOString(), endsAt: task.endsAt?.toISOString() ?? null, completedBy: completedBy.length }}

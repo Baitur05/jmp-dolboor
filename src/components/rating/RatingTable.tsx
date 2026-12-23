@@ -35,7 +35,8 @@ export async function RatingTable({
           {rows.map((row) => (
             <tr key={row.team.id} className="border-b border-ink/5 transition-colors last:border-b-0 hover:bg-paper/70">
               <td className="tnum display px-4 py-4 text-3xl text-muted sm:px-6">{row.rank}</td>
-              <td className="px-2 py-4">
+              {/* Название сжимается, чтобы колонка баллов не уходила за край рамки */}
+              <td className="px-2 py-4 max-lg:w-full max-lg:max-w-0">
                 <Link href={`/teams/${row.team.id}`} className="group flex items-center gap-3">
                   <TeamMark name={row.team.name} logoUrl={row.team.logoUrl} size={40} />
                   <span className="min-w-0 flex-1">
