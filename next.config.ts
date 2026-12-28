@@ -57,6 +57,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: blobHost }, ...(r2Host ? [{ protocol: "https" as const, hostname: r2Host }] : [])],
     localPatterns: [{ pathname: "/uploads/**" }, { pathname: "/brand/**" }, { pathname: "/demo/**" }],
   },
+  // Рейтинг теперь на главной; старые ссылки и ярлыки приложения ведут к нему
+  async redirects() {
+    return [
+      { source: "/rating", destination: "/#rating", permanent: false },
+      { source: "/:locale(ky|ru)/rating", destination: "/:locale#rating", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

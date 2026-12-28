@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#704026"/><stop offset=".2" stop-color="#C27A45"/>
+      <stop offset=".43" stop-color="#F1C18F"/><stop offset=".6" stop-color="#A45E35"/>
+      <stop offset=".83" stop-color="#D99863"/><stop offset="1" stop-color="#704026"/>
+    </linearGradient>
+    <radialGradient id="bronzeHalo"><stop stop-color="#D99863" stop-opacity=".24"/><stop offset="1" stop-color="#D99863" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="80" cy="80" r="58" fill="url(#bronzeHalo)"/>
+  <path d="M52 52h56v24c0 19-10 31-28 31S52 95 52 76Z" fill="url(#bronze)" stroke="#704026" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M55 56h50" stroke="#FFE0BE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 87 73 70l10 10 11-15 14 22Z" fill="#704026" fill-opacity=".72"/>
+  <path d="M75 107h10v24h17v9H58v-9h17Z" fill="url(#bronze)" stroke="#704026" stroke-opacity=".5" stroke-width="1.5"/>
+  <path d="M124 40h3v7h-3Zm-2 3h7v2h-7Z" fill="#FFF0DC"/>
+  <path d="M126 39 129 46 136 49 129 52 126 59 123 52 116 49 123 46Z" fill="#C27A45"/>
+  <path d="M59 61v20" stroke="#FFE0BE" stroke-width="3" stroke-linecap="round"/>
+</svg>

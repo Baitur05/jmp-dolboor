@@ -1,8 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
-import { daysLeft } from "@/lib/domain/tasks";
-import { formatDate, loc } from "@/lib/i18n-helpers";
+import { TaskTiming } from "@/components/tasks/TaskTiming";
+import { daysLeft, isTaskOpen } from "@/lib/domain/tasks";
+import { loc } from "@/lib/i18n-helpers";
 import type { TaskListItem } from "@/lib/queries/public";
 
 /** Строка задания: цветная метка категории слева, баллы и срок справа. */
@@ -10,8 +11,8 @@ export async function TaskRow({ task, now, href }: { task: TaskListItem; now: Da
   const locale = await getLocale();
   const t = await getTranslations("tasks");
   const c = await getTranslations("common");
-  const ended = task.kind === "DEADLINE" && task.endsAt && new Date(task.endsAt) < now;
-  const left = task.endsAt ? daysLeft(new Date(task.endsAt), now) : null;
+  const open = isTaskOpen(task, now);
+  const left = task.kind === "DEADLINE" && task.endsAt ? daysLeft(new Date(task.endsAt), now) : null;
 
   return (
     <li>
@@ -31,14 +32,8 @@ export async function TaskRow({ task, now, href }: { task: TaskListItem; now: Da
         <span className="col-start-2 flex flex-wrap items-baseline gap-x-2 sm:col-start-3 sm:row-start-1 sm:block sm:text-right">
           <span className="tnum display text-3xl sm:block sm:text-4xl">{task.points}</span>
           <span className="text-xs uppercase tracking-wide text-muted sm:block">{c("pts")}</span>
-          <span className={`text-sm font-semibold sm:mt-2 sm:block ${ended ? "text-muted" : left !== null && left <= 3 ? "text-danger" : "text-forest"}`}>
-            {task.kind === "OPEN"
-              ? c("noDeadline")
-              : ended
-                ? t("ended")
-                : left !== null && left <= 14
-                  ? c("daysLeft", { count: left })
-                  : formatDate(task.endsAt!, locale)}
+          <span className={`text-sm font-semibold sm:mt-2 sm:block ${!open ? "text-muted" : left !== null && left <= 3 ? "text-danger" : "text-forest"}`}>
+            <TaskTiming task={task} now={now} />
           </span>
         </span>
       </Link>

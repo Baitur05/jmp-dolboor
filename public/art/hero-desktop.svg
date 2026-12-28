@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1000" viewBox="0 0 2400 1000">
+  <defs>
+    <radialGradient id="summit-light" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC21A" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#FFC21A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="1000" fill="#08131F"/>
+  <!-- Quiet dark ridgelines leave room for headline and season card. -->
+  <path d="M0 688 150 664 270 679 401 626 520 657 674 610 810 647 955 610 1104 650 1250 622 1396 668 1548 640 1697 673 1812 632 1938 674 2080 633 2194 662 2400 618V1000H0Z" fill="#0D1B2A"/>
+  <path d="M0 768 156 734 293 752 429 714 568 747 704 705 851 744 1005 701 1143 739 1280 711 1418 749 1567 720 1708 756 1845 718 1980 748 2100 707 2203 728 2320 663 2400 635V1000H0Z" fill="#102338"/>
+  <path d="M0 834 170 813 318 830 463 793 605 825 748 786 894 822 1038 786 1190 823 1332 791 1480 831 1628 797 1776 827 1914 786 2052 817 2168 764 2274 743 2400 691V1000H0Z" fill="#13293A"/>
+  <!-- Far right valley and distant Naryn ridges. -->
+  <path d="M1544 832 1670 794 1772 814 1880 744 1974 770 2074 682 2151 714 2229 585 2296 636 2360 472 2400 505V1000H1544Z" fill="#10352F"/>
+  <path d="M1793 839 1902 793 1984 806 2063 738 2138 764 2210 676 2265 695 2322 612 2370 633 2400 586V1000H1793Z" fill="#12453B"/>
+  <path d="M2070 806 2135 751 2185 765 2226 703 2270 719 2316 642 2352 661 2390 592 2400 600V1000H2070Z" fill="#155548"/>
+  <!-- Small summit light, pennant and six level markers. -->
+  <circle cx="2329" cy="150" r="130" fill="url(#summit-light)"/>
+  <path d="M2278 717C2293 649 2266 602 2300 545S2290 448 2320 390 2298 306 2328 250 2319 201 2332 164" fill="none" stroke="#FFC21A" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#FFC21A">
+    <circle cx="2282" cy="700" r="12"/><circle cx="2293" cy="609" r="12"/><circle cx="2302" cy="520" r="12"/>
+    <circle cx="2305" cy="428" r="12"/><circle cx="2318" cy="337" r="12"/><circle cx="2326" cy="244" r="12"/>
+  </g>
+  <path d="M2332 164v-73" stroke="#E0A800" stroke-width="8" stroke-linecap="round"/>
+  <path d="M2336 94 2380 108 2336 130Z" fill="#FFC21A"/>
+  <!-- Sparse stars. -->
+  <g fill="#F3F1EA" opacity=".68">
+    <circle cx="1740" cy="100" r="3"/><circle cx="1970" cy="154" r="2.5"/><circle cx="2160" cy="80" r="3"/>
+    <circle cx="2250" cy="186" r="2.5"/><circle cx="1850" cy="220" r="2"/>
+  </g>
+  <!-- Valley floor at 90%, above the page's light zigzag overlap. -->
+  <path d="M1640 862 1760 845 1878 858 1975 834 2080 852 2184 821 2278 839 2400 800V912H1640Z" fill="#0D1B2A"/>
+  <!-- School, warm windows. -->
+  <path d="M1900 833 1992 785 2086 833V881H1900Z" fill="#0D1B2A"/>
+  <path d="M1921 836h145v45h-145Z" fill="#1F5FA8"/>
+  <path d="m1908 834 84-43 83 43Z" fill="#0D1B2A"/>
+  <path d="M1980 854h34v27h-34Z" fill="#0D1B2A"/>
+  <g fill="#FFC21A"><rect x="1934" y="847" width="13" height="12" rx="2"/><rect x="1957" y="847" width="13" height="12" rx="2"/><rect x="2030" y="847" width="13" height="12" rx="2"/><rect x="2052" y="847" width="13" height="12" rx="2"/></g>
+  <!-- Yurt: straight short walls, round dome, small crown ring and open entrance. -->
+  <path d="M2110 856a75 58 0 0 1 150 0v25h-150Z" fill="#F3F1EA" opacity=".55"/>
+  <path d="M2171 881v-31a14 14 0 0 1 28 0v31Z" fill="#0D1B2A"/>
+  <path d="M2173 797a12 6 0 1 0 24 0a12 6 0 1 0-24 0Z" fill="#9AA7B3"/>
+  <!-- Dark pines. -->
+  <g fill="#0D1B2A">
+    <path d="m1840 881 25-57 25 57h-15v14h-20v-14Z"/><path d="m1869 884 19-44 20 44h-12v12h-15v-12Z"/>
+    <path d="m2280 880 29-70 30 70h-18v17h-24v-17Z"/><path d="m2320 883 22-52 22 52h-13v14h-18v-14Z"/>
+  </g>
+  <!-- Quiet river ribbon. -->
+  <path d="M1740 900c90-15 166 14 247 0s158-16 228 4 123 1 185-6V920h-660Z" fill="#1F5FA8" opacity=".55"/>
+  <path d="M0 912H2400V1000H0Z" fill="#08131F" opacity=".65"/>
+</svg>

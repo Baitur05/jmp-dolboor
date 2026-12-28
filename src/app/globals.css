@@ -12,6 +12,7 @@
   --jmp-accent: #ffc21a;     /* единственный яркий акцент (на нём — только тёмный текст) */
   --jmp-accent-ink: #0d1b2a;
   --jmp-paper: #f3f1ea;      /* фон страницы */
+  --jmp-sky: #cfe5f6;
   --jmp-surface: #ffffff;
   --jmp-line: #e0dacd;
   --jmp-muted: #4a5563;      /* вторичный текст, контраст ≥ 4.5 на paper */
@@ -40,6 +41,7 @@
   --color-accent: var(--jmp-accent);
   --color-accent-ink: var(--jmp-accent-ink);
   --color-paper: var(--jmp-paper);
+  --color-sky: var(--jmp-sky);
   --color-surface: var(--jmp-surface);
   --color-line: var(--jmp-line);
   --color-muted: var(--jmp-muted);

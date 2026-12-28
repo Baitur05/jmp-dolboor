@@ -74,17 +74,18 @@ export async function updateTeamAction(_: FormState, fd: FormData): Promise<Form
   }
 }
 
-/** Новый пароль любому пользователю, кроме себя. Показывается один раз. */
+/** Новый пароль любому пользователю, кроме себя (свой — в разделе «Мой пароль»). Показывается один раз. */
 export async function resetPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
   try {
     const actor = await requireAdmin();
     const input = z.object({ userId: id }).parse(fields(fd));
     if (input.userId === actor.id) throw new FormError("FORBIDDEN");
+    const { password, passwordHash } = await newPassword();
     const cred = await db.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { id: input.userId }, include: { team: { select: { name: true } } } });
       if (!user) throw new FormError("NOT_FOUND");
-      const { password, passwordHash } = await newPassword();
-      await tx.user.update({ where: { id: user.id }, data: { passwordHash } });
+      // Новая версия сессии: кто уже вошёл со старым паролем, выходит сразу
+      await tx.user.update({ where: { id: user.id }, data: { passwordHash, sessionVersion: { increment: 1 } } });
       await audit(tx, { userId: actor.id, action: "user.password.reset", entity: "User", entityId: user.id });
       return { name: user.name, login: user.login, password, team: user.team?.name };
     });

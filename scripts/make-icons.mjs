@@ -1,27 +1,37 @@
-// Иконки PWA из фирменного знака. Запуск: node scripts/make-icons.mjs
+// Иконки PWA из фирменного знака public/icons/logo-icon.svg. Запуск: node scripts/make-icons.mjs
 // sharp приходит вместе с Next.js; результат хранится в public/icons.
+import { readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-const INK = "#0d1b2a";
-const ACCENT = "#ffc21a";
-// Знак в квадрате 40×40, как в components/brand/Logo.tsx
-const mark = `<path d="M6 30 L15 16 L20 23 L25 13 L34 30 Z" fill="${ACCENT}"/><circle cx="29" cy="10" r="3" fill="#fff"/>`;
+const PAPER = "#f3f1ea";
+const source = readFileSync("public/icons/logo-icon.svg", "utf8");
+const mark = source.slice(source.indexOf("<g "), source.lastIndexOf("</svg>"));
+// Видимый центр знака в координатах исходника (втулка смещена относительно него)
+const CX = 231;
+const CY = 247;
 
-function svg(size, { rounded, pad }) {
-  // pad — доля поля вокруг знака (maskable: знак в безопасной зоне 80 %)
-  const inner = 40 / (1 - 2 * pad);
-  const off = (inner - 40) / 2;
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${-off} ${-off} ${inner} ${inner}">
-    <rect x="${-off}" y="${-off}" width="${inner}" height="${inner}" rx="${rounded ? inner * 0.22 : 0}" fill="${INK}"/>${mark}</svg>`);
+function svg(size, { rounded, view }) {
+  // view — сторона видимой области: чем больше, тем шире поля (maskable: знак внутри круга 80 %)
+  const x = CX - view / 2;
+  const y = CY - view / 2;
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${x} ${y} ${view} ${view}">
+    <rect x="${x}" y="${y}" width="${view}" height="${view}" rx="${rounded ? view * 0.22 : 0}" fill="${PAPER}"/>${mark}</svg>`);
 }
 
 const out = [
-  ["icon-192.png", 192, { rounded: true, pad: 0.04 }],
-  ["icon-512.png", 512, { rounded: true, pad: 0.04 }],
-  ["maskable-512.png", 512, { rounded: false, pad: 0.16 }],
-  ["apple-touch-icon.png", 180, { rounded: false, pad: 0.1 }],
+  ["icon-192.png", 192, { rounded: true, view: 510 }],
+  ["icon-512.png", 512, { rounded: true, view: 510 }],
+  ["maskable-512.png", 512, { rounded: false, view: 640 }],
+  ["apple-touch-icon.png", 180, { rounded: false, view: 560 }],
 ];
 for (const [name, size, opts] of out) {
   await sharp(svg(size, opts)).png().toFile(`public/icons/${name}`);
   console.log("public/icons/" + name);
 }
+
+// Иконка вкладки: знак без фона и почти без полей — в браузере она всего 16–32 px
+const side = 440;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CX - side / 2} ${CY - side / 2} ${side} ${side}">${mark}</svg>\n`;
+writeFileSync("public/icons/favicon.svg", favicon);
+await sharp(Buffer.from(favicon.replace("<svg ", '<svg width="96" height="96" '))).png().toFile("public/icons/favicon.png");
+console.log("public/icons/favicon.svg, favicon.png");

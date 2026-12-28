@@ -52,9 +52,13 @@ export default async function ReviewItemPage({ params }: PageProps<"/[locale]/ad
             <ul className="mt-2 grid grid-cols-1 gap-1">
               {[...duplicates.values()].flat().map((d) => (
                 <li key={d.id}>
-                  <Link href={`/admin/review/${d.id}`} className="link">
-                    {d.team} — {locale === "ru" ? d.taskRu : d.taskKy}
-                  </Link>
+                  {d.canOpen ? (
+                    <Link href={`/admin/review/${d.id}`} className="link">
+                      {d.team} — {locale === "ru" ? d.taskRu : d.taskKy}
+                    </Link>
+                  ) : (
+                    <span>{d.team} — {locale === "ru" ? d.taskRu : d.taskKy}</span>
+                  )}
                 </li>
               ))}
             </ul>

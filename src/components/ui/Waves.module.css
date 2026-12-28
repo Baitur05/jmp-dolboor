@@ -1,0 +1,28 @@
+/* Рисунок волны повторяется дважды, поэтому сдвиг на половину незаметен */
+.waves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  min-width: 1800px;
+  height: 100%;
+  animation: roll 38s linear infinite;
+}
+.wave:nth-child(2) { animation-duration: 27s; animation-direction: reverse; }
+.wave:nth-child(3) { animation-duration: 20s; }
+.slow .wave { animation-duration: 90s; }
+.slow .wave:nth-child(2) { animation-duration: 64s; }
+.slow .wave:nth-child(3) { animation-duration: 48s; }
+.paused .wave { animation-play-state: paused; }
+
+@keyframes roll { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave { animation: none !important; }
+}

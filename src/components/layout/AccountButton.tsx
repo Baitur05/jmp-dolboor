@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-
-type SessionUser = { name?: string | null; role?: string };
+import { isStaffUser, useSessionUser } from "./useSessionUser";
 
 /**
  * Клиентская кнопка входа: сессию читаем на клиенте,
@@ -12,18 +10,7 @@ type SessionUser = { name?: string | null; role?: string };
  */
 export function AccountButton({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("nav");
-  const [user, setUser] = useState<SessionUser | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/auth/session", { credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((s) => alive && setUser(s?.user ?? null))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const user = useSessionUser();
 
   const cls = compact ? "btn-accent w-full" : "btn-accent";
   if (!user) {
@@ -33,7 +20,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
       </Link>
     );
   }
-  const staff = user.role === "ADMIN" || user.role === "JURY";
+  const staff = isStaffUser(user);
   return (
     <Link href={staff ? "/admin" : "/cabinet"} className={cls}>
       {staff ? t("admin") : t("cabinet")}

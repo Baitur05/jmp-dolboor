@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, daysLeft, isReviewOverdue, seasonProgress, submissionAvailability } from "@/lib/domain/tasks";
+import { businessDaysBetween, daysLeft, isReviewOverdue, countStates, groupByCategory, isTaskOpen, parseKind, pickTaskState, seasonProgress, submissionAvailability, taskState } from "@/lib/domain/tasks";
 
 const d = (s: string) => new Date(s);
 
@@ -44,5 +44,40 @@ describe("доступность задания", () => {
   it("аудитория", () => {
     expect(submissionAvailability({ ...task, audience: "PARLIAMENTS" }, team, 0, now)).toBe("AUDIENCE");
     expect(submissionAvailability({ ...task, audience: "DISTRICT", districtId: "d2" }, team, 0, now)).toBe("AUDIENCE");
+  });
+});
+
+describe("разделы списка заданий", () => {
+  const now = d("2026-01-15");
+  const deadline = { status: "PUBLISHED" as const, kind: "DEADLINE" as const, startsAt: d("2026-01-01"), endsAt: d("2026-02-01") };
+  const ended = { ...deadline, endsAt: d("2026-01-10") };
+  const open = { ...deadline, kind: "OPEN" as const, endsAt: null };
+  it("открытым считается опубликованное, начатое и не истёкшее задание", () => {
+    expect(isTaskOpen(deadline, now)).toBe(true);
+    expect(isTaskOpen(open, now)).toBe(true);
+    expect(isTaskOpen(ended, now)).toBe(false);
+    expect(isTaskOpen({ ...deadline, status: "FINISHED" }, now)).toBe(false);
+    expect(isTaskOpen({ ...deadline, startsAt: d("2026-01-20") }, now)).toBe(false);
+  });
+  it("завершённое администратором уходит из «Идут», даже если срок ещё не вышел", () => {
+    expect(taskState(deadline, now)).toBe("active");
+    expect(taskState({ ...deadline, startsAt: d("2026-01-20") }, now)).toBe("active");
+    expect(taskState(ended, now)).toBe("finished");
+    expect(taskState({ ...deadline, status: "FINISHED" }, now)).toBe("finished");
+    expect(taskState({ ...open, status: "FINISHED" }, now)).toBe("finished");
+    expect(taskState({ ...ended, status: "ARCHIVED" }, now)).toBe("archived");
+  });
+  it("открывается первый непустой раздел, выбранный сохраняется, посторонние значения не учитываются", () => {
+    expect(pickTaskState("", countStates([deadline, ended], now))).toBe("active");
+    expect(pickTaskState("", countStates([ended], now))).toBe("finished");
+    expect(pickTaskState("", countStates([], now))).toBe("active");
+    expect(pickTaskState("archived", countStates([deadline], now))).toBe("archived");
+    expect(pickTaskState("мусор", countStates([deadline], now))).toBe("active");
+    expect(parseKind("OPEN")).toBe("OPEN");
+    expect(parseKind("мусор")).toBe("");
+  });
+  it("задания делятся по категориям в их порядке, пустые категории пропускаются", () => {
+    const groups = groupByCategory([{ id: "b" }, { id: "a" }, { id: "c" }], [{ n: 1, category: { id: "a" } }, { n: 2, category: { id: "b" } }, { n: 3, category: { id: "a" } }]);
+    expect(groups.map((g) => [g.category.id, g.tasks.map((x) => x.n)])).toEqual([["b", [2]], ["a", [1, 3]]]);
   });
 });

@@ -5,12 +5,12 @@
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
 import { createHash } from "node:crypto";
 import { readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { earnedBadges } from "../src/lib/domain/badges";
+import { hashPassword } from "../src/lib/password";
+import { awardBadges, seedLeague } from "./seed-league";
 
 if (process.env.NODE_ENV === "production" && process.env.ALLOW_SEED !== "1") {
   console.error("Seed refused in production (set ALLOW_SEED=1 to override).");
@@ -60,8 +60,8 @@ async function wipe() {
 
 async function main() {
   await wipe();
-  const hashAdmin = await bcrypt.hash(adminPassword!, 12);
-  const hashDefault = await bcrypt.hash(defaultPassword!, 12);
+  const hashAdmin = await hashPassword(adminPassword!);
+  const hashDefault = await hashPassword(defaultPassword!);
 
   // --- Районы ---
   const districtData = [
@@ -321,31 +321,9 @@ async function main() {
     ],
   });
 
-  const badgeRows = await db.badge.findMany();
-  const categoriesTotal = await db.category.count({ where: { tasks: { some: { status: { in: ["PUBLISHED", "FINISHED"] } } } } });
-  let awarded = 0;
-  for (const team of await db.team.findMany({ select: { id: true } })) {
-    const accepted = await db.submission.findMany({
-      where: { teamId: team.id, status: "ACCEPTED" },
-      select: { reviewedAt: true, task: { select: { categoryId: true } } },
-    });
-    const speedBonuses = await db.pointsEntry.count({
-      where: { teamId: team.id, reason: "submission.speedBonus", reversesId: null, reversedBy: { is: null } },
-    });
-    const codes = earnedBadges({
-      accepted: accepted.length,
-      categoriesDone: new Set(accepted.map((a) => a.task.categoryId)).size,
-      categoriesTotal,
-      speedBonuses,
-    });
-    const last = accepted.reduce((m, a) => (a.reviewedAt && a.reviewedAt > m ? a.reviewedAt : m), daysAgo(30));
-    for (const code of codes) {
-      const badge = badgeRows.find((b) => b.code === code);
-      if (!badge) continue;
-      await db.teamBadge.create({ data: { teamId: team.id, badgeId: badge.id, awardedAt: last } });
-      awarded++;
-    }
-  }
+  // Прошлые сезоны с победителями и еженедельные задания текущего
+  await seedLeague(db);
+  const awarded = await awardBadges(db);
 
   // Локальный кеш данных Next (unstable_cache) хранит рейтинг до пересева — сбрасываем,
   // иначе dev-сервер показывает команды, которых уже нет в базе.

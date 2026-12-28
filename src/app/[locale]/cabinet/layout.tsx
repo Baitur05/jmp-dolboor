@@ -53,6 +53,7 @@ export default async function CabinetLayout({ children, params }: LayoutProps<"/
               points: t("nav.points"),
               team: t("nav.team"),
               notifications: t("nav.notifications"),
+              account: t("nav.account"),
             }}
           />
         </div>

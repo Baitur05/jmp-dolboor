@@ -91,3 +91,6 @@ export function withWeeklyChange(
     return { ...s, change: before === undefined ? null : before - s.rank };
   });
 }
+
+/** Сколько команд видно в рейтинге на главной сразу, остальные — по кнопке. */
+export const RATING_PREVIEW = 10;

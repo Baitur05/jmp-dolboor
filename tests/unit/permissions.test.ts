@@ -43,7 +43,7 @@ const sub = (over: Partial<SubmissionRef> = {}): SubmissionRef => ({
 
 describe("доступ к маршрутам", () => {
   it("гость видит публичные страницы, но не кабинет и не админку", () => {
-    for (const p of ["/", "/rating", "/tasks", "/tasks/x", "/teams/x", "/news", "/about", "/contacts", "/login", "/live"]) {
+    for (const p of ["/", "/tasks", "/tasks/x", "/teams/x", "/news", "/about", "/contacts", "/login", "/live"]) {
       expect(canAccessPath(null, p), p).toBe(true);
     }
     expect(canAccessPath(null, "/cabinet")).toBe(false);
@@ -150,5 +150,14 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/\\evil.com")).toBeNull();
     expect(safeNextPath("/api/auth/signout")).toBeNull();
     expect(safeNextPath(undefined)).toBeNull();
+  });
+});
+
+describe("повторная проверка после апелляции", () => {
+  it("первый проверяющий больше не решает судьбу отчёта, остальные решают", () => {
+    const again = sub({ excludedReviewerId: "j1" });
+    expect(canReviewSubmission(actor({ id: "j1", role: "JURY" }), again)).toBe(false);
+    expect(canReviewSubmission(actor({ id: "j2", role: "JURY" }), again)).toBe(true);
+    expect(canReviewSubmission(actor({ id: "j1", role: "ADMIN" }), again)).toBe(true);
   });
 });

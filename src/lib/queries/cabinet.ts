@@ -108,7 +108,7 @@ export async function getCabinetTasks(ctx: CabinetCtx) {
   const season = await getActiveSeasonRaw();
   if (!season) return [];
   const tasks = await db.task.findMany({
-    where: { seasonId: season.id, status: { in: ["PUBLISHED", "FINISHED"] } },
+    where: { seasonId: season.id, status: { not: "DRAFT" } },
     include: {
       category: { select: { id: true, nameKy: true, nameRu: true, icon: true, color: true } },
       level: { select: { id: true, nameKy: true, nameRu: true } },

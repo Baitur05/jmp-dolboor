@@ -22,11 +22,12 @@ export async function requireAdminPage(): Promise<Actor> {
 
 /**
  * Какие отчёты видит проверяющий: администратор — все; жюри — свои
- * категории и районы, кроме команд своей школы (конфликт интересов).
+ * категории и районы, кроме команд своей школы (конфликт интересов)
+ * и отчётов, где его решение отменила апелляция.
  */
 export function reviewScope(actor: Actor): Prisma.SubmissionWhereInput {
   if (actor.role === "ADMIN") return {};
-  const and: Prisma.SubmissionWhereInput[] = [];
+  const and: Prisma.SubmissionWhereInput[] = [{ OR: [{ excludedReviewerId: null }, { excludedReviewerId: { not: actor.id } }] }];
   if (actor.schoolId) and.push({ team: { schoolId: { not: actor.schoolId } } });
   if (actor.juryCategoryIds.length) and.push({ task: { categoryId: { in: actor.juryCategoryIds } } });
   if (actor.juryDistrictIds.length) and.push({ team: { school: { districtId: { in: actor.juryDistrictIds } } } });
@@ -91,6 +92,7 @@ export async function getReviewItem(actor: Actor, id: string) {
     teamId: s.teamId,
     status: s.status,
     reviewerId: s.reviewerId,
+    excludedReviewerId: s.excludedReviewerId,
     task: { categoryId: s.task.categoryId },
     team: { schoolId: s.team.schoolId, districtId: s.team.school.districtId },
   };
@@ -102,14 +104,23 @@ export async function getReviewItem(actor: Actor, id: string) {
   const dupFiles = hashes.length
     ? await db.submissionFile.findMany({
         where: { sha256: { in: hashes }, submissionId: { not: s.id } },
-        select: { sha256: true, submission: { select: { id: true, team: { select: { name: true } }, task: { select: { titleKy: true, titleRu: true } } } } },
+        select: { sha256: true, submission: { select: {
+              id: true, teamId: true, status: true, excludedReviewerId: true,
+              team: { select: { name: true, schoolId: true, school: { select: { districtId: true } } } },
+              task: { select: { titleKy: true, titleRu: true, categoryId: true } },
+            },
+          },
+        },
       })
     : [];
-  const duplicates = new Map<string, { id: string; team: string; taskKy: string; taskRu: string }[]>();
+  const duplicates = new Map<string, { id: string; team: string; taskKy: string; taskRu: string; canOpen: boolean }[]>();
   for (const d of dupFiles) {
     const list = duplicates.get(d.sha256) ?? [];
     if (!list.some((x) => x.id === d.submission.id)) {
-      list.push({ id: d.submission.id, team: d.submission.team.name, taskKy: d.submission.task.titleKy, taskRu: d.submission.task.titleRu });
+      const x = d.submission;
+      // Отчёт вне зоны жюри открыть нельзя — ссылка вела бы на 404
+      const canOpen = canReviewSubmission(actor, { ...x, team: { schoolId: x.team.schoolId, districtId: x.team.school.districtId } });
+      list.push({ id: x.id, team: x.team.name, taskKy: x.task.titleKy, taskRu: x.task.titleRu, canOpen });
     }
     duplicates.set(d.sha256, list);
   }

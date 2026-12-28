@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
-import { daysLeft } from "@/lib/domain/tasks";
+import { TaskTiming } from "@/components/tasks/TaskTiming";
 import { formatDate, loc } from "@/lib/i18n-helpers";
 
 export type TaskDetailData = {
@@ -9,6 +9,7 @@ export type TaskDetailData = {
   descriptionKy: string;
   descriptionRu: string;
   points: number;
+  status: "DRAFT" | "PUBLISHED" | "FINISHED" | "ARCHIVED";
   kind: "DEADLINE" | "OPEN";
   startsAt: string;
   endsAt: string | null;
@@ -30,15 +31,13 @@ export async function TaskDetails({ task, children }: { task: TaskDetailData; ch
   const t = await getTranslations("tasks");
   const c = await getTranslations("common");
   const e = await getTranslations("enums");
-  const now = new Date();
-  const ended = task.kind === "DEADLINE" && task.endsAt && new Date(task.endsAt) < now;
 
   return (
     <article className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
       <div>
         <p className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold text-white" style={{ background: task.category.color }}>
-            <CategoryIcon icon={task.category.icon} className="h-4 w-4" />
+            <CategoryIcon icon={task.category.icon} className="h-5 w-5" />
             {loc(task.category, "name", locale)}
           </span>
           <span className="rounded-full bg-ink/5 px-3 py-1 text-sm font-semibold">{loc(task.level, "name", locale)}</span>
@@ -62,11 +61,7 @@ export async function TaskDetails({ task, children }: { task: TaskDetailData; ch
           <div>
             <dt className="text-sm text-muted">{t("deadline")}</dt>
             <dd className="font-semibold">
-              {task.kind === "OPEN"
-                ? c("noDeadline")
-                : ended
-                  ? t("ended")
-                  : `${formatDate(task.endsAt!, locale, { day: "numeric", month: "long", year: "numeric" })} · ${c("daysLeft", { count: daysLeft(new Date(task.endsAt!), now) })}`}
+              <TaskTiming task={task} full />
             </dd>
           </div>
           <div>

@@ -86,6 +86,7 @@ async function loadSubmission(tx: Tx, id: string) {
     teamId: s.teamId,
     status: s.status,
     reviewerId: s.reviewerId,
+    excludedReviewerId: s.excludedReviewerId,
     task: { categoryId: s.task.categoryId },
     team: { schoolId: s.team.schoolId, districtId: s.team.school.districtId },
   };
@@ -273,7 +274,7 @@ export async function decideAppeal(
       appealStatus,
       reviewComment: comment,
       ...(input.grant
-        ? { status: "PENDING", reviewerId: null, reviewedAt: null }
+        ? { status: "PENDING", reviewerId: null, reviewedAt: null, excludedReviewerId: s.reviewerId }
         : {}),
     });
     await tx.notification.create({

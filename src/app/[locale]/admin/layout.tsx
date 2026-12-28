@@ -16,13 +16,14 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const { locale } = await params;
   setRequestLocale(locale);
   const actor = await requireStaffPage();
-  const [t, e, counts, me] = await Promise.all([
+  const isAdmin = actor.role === "ADMIN";
+  const [t, e, counts, me, messages] = await Promise.all([
     getTranslations("admin"),
     getTranslations("enums"),
     getQueueCounts(actor),
     db.user.findUnique({ where: { id: actor.id }, select: { name: true } }),
+    isAdmin ? db.contactMessage.count({ where: { handledAt: null } }) : 0,
   ]);
-  const isAdmin = actor.role === "ADMIN";
   const items: AdminNavItem[] = [
     { href: "/admin", label: t("nav.overview") },
     { href: "/admin/review", label: t("nav.review"), badge: counts.pending + counts.appeals },
@@ -31,14 +32,17 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
           { href: "/admin/points", label: t("nav.points") },
           { href: "/admin/teams", label: t("nav.teams") },
           { href: "/admin/tasks", label: t("nav.tasks") },
+          { href: "/admin/categories", label: t("nav.categories") },
           { href: "/admin/news", label: t("nav.news") },
           { href: "/admin/seasons", label: t("nav.seasons") },
           { href: "/admin/catalog", label: t("nav.catalog") },
           { href: "/admin/users", label: t("nav.users") },
           { href: "/admin/data", label: t("nav.data") },
+          { href: "/admin/messages", label: t("nav.messages"), badge: messages },
           { href: "/admin/audit", label: t("nav.audit") },
         ]
       : []),
+    { href: "/admin/account", label: t("nav.account") },
   ];
   return (
     <>

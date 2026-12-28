@@ -116,6 +116,8 @@ model User {
   name           String
   login          String       @unique
   passwordHash   String
+  // Увеличивается при сбросе и смене пароля: сессии с прежней версией недействительны
+  sessionVersion Int          @default(0)
   role           Role
   teamId         String?
   team           Team?        @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull)
@@ -225,6 +227,8 @@ model Submission {
   appealUsed    Boolean          @default(false)
   appealStatus  AppealStatus     @default(NONE)
   appealText    String?
+  // Кто отклонил отчёт до удовлетворённой апелляции: повторно его проверяет другой человек
+  excludedReviewerId String?
   files         SubmissionFile[]
   pointsEntries PointsEntry[]
 
@@ -245,6 +249,17 @@ model SubmissionFile {
   height       Int?
 
   @@index([sha256])
+  @@index([storageKey])
+}
+
+// Загруженные файлы за последние сутки: лимит на команду и уборка неотправленных фото
+model Upload {
+  key       String   @id
+  teamId    String
+  createdAt DateTime @default(now())
+
+  @@index([teamId, createdAt])
+  @@index([createdAt])
 }
 
 model PointsEntry {
@@ -308,6 +323,7 @@ model LoginAttempt {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+  @@index([createdAt])
 }
 
 model Notification {
@@ -327,7 +343,11 @@ model ContactMessage {
   name      String
   contact   String
   message   String
+  // Когда администратор отметил сообщение обработанным
+  handledAt DateTime?
   createdAt DateTime @default(now())
+
+  @@index([handledAt, createdAt])
 }
 
 model Badge {

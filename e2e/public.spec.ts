@@ -10,7 +10,7 @@ test.describe("публичные страницы", () => {
     await expect(page.getByRole("link", { name: "Рейтинг" }).first()).toBeVisible();
     await page.goto("/ru");
     await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-    await expect(page.getByText("Школы Нарына соревнуются")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Школа добрых дел Нарына" })).toBeVisible();
     await ctx.close();
   });
 
@@ -20,8 +20,8 @@ test.describe("публичные страницы", () => {
   });
 
   test("рейтинг: лидер, правило равенства, ссылка на экран проектора", async ({ page }) => {
-    await page.goto("/ru/rating");
-    await expect(page.getByRole("heading", { level: 1, name: "Рейтинг" })).toBeVisible();
+    await page.goto("/ru");
+    await expect(page.getByRole("heading", { level: 2, name: "Рейтинг" })).toBeVisible();
     await expect(page.getByText("При равенстве баллов выше команда")).toBeVisible();
     await page.getByRole("link", { name: /Экран для проектора/ }).click();
     await expect(page).toHaveURL(/\/live$/);
@@ -30,8 +30,8 @@ test.describe("публичные страницы", () => {
   });
 
   test("страница команды: только имена, без телефонов и адресов", async ({ page }) => {
-    await page.goto("/ru/rating");
-    await page.getByRole("link", { name: /Тулпар/ }).first().click();
+    await page.goto("/ru");
+    await page.locator('main a[href*="/teams/"]').filter({ hasText: "Тулпар" }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: "Тулпар" })).toBeVisible();
     const main = await page.locator("main").innerText();
     expect(main).not.toMatch(/\+996|\b0\d{3}[\s-]?\d{3}[\s-]?\d{3}\b/);
@@ -41,10 +41,36 @@ test.describe("публичные страницы", () => {
   test("задания и новости открываются", async ({ page }) => {
     await page.goto("/ru/tasks");
     await expect(page.getByText("Семейная эстафета")).toBeVisible();
-    await page.getByRole("tab", { name: /Открытые/ }).click();
+    await expect(page.getByText("Собрать 20 книг для школьной библиотеки")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /Экология/ })).toBeVisible();
+    await page.getByLabel("Тип").selectOption({ label: "Открытое" });
+    await page.getByRole("button", { name: "Фильтр" }).click();
+    await expect(page).toHaveURL(/kind=OPEN/);
+    await expect(page.getByText("Семейная эстафета")).toHaveCount(0);
     await expect(page.getByText("Собрать 20 книг для школьной библиотеки")).toBeVisible();
     await page.goto("/ru/news");
     await expect(page.getByText("Стартовал сезон 2026–2027")).toBeVisible();
+  });
+
+  test("каждая категория с главной открывает свои активные задания", async ({ page }) => {
+    await page.goto("/ru");
+    const links = page.locator('section[aria-labelledby="categories"] li a');
+    const names = await links.getByTestId("category-name").allInnerTexts();
+    const examples = await links.getByTestId("category-task").allInnerTexts();
+    expect(names.length).toBeGreaterThanOrEqual(6);
+    for (const [i, name] of names.entries()) {
+      await page.goto("/ru");
+      await links.nth(i).click();
+      await expect(page).toHaveURL(/\/ru\/tasks\?category=/);
+      const rows = page.locator('main li a[href*="/tasks/c"]');
+      await expect(rows.first(), name).toBeVisible();
+      for (const text of await rows.allInnerTexts()) expect(text, name).toContain(name);
+      // Задание, показанное в содержании, есть среди открытых. Без открытых заданий на главной стоит пометка
+      if (examples[i] === "Нет открытых заданий") continue;
+      await expect(rows.filter({ hasText: examples[i] }), name).toHaveCount(1);
+      // Первое задание ещё можно выполнить
+      await expect(rows.first(), name).not.toContainText("Срок истёк");
+    }
   });
 
   test("PWA: манифест, service worker, офлайн-страница", async ({ request, page }) => {

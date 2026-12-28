@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1000" viewBox="0 0 2400 1000">
+  <defs>
+    <radialGradient id="summit" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC21A" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#FFC21A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="1000" fill="#08131F"/>
+  <g fill="#F3F1EA" opacity=".66">
+    <circle cx="1260" cy="104" r="3"/><circle cx="1456" cy="175" r="2.5"/><circle cx="1664" cy="90" r="2.5"/>
+    <circle cx="1852" cy="160" r="3"/><circle cx="1976" cy="77" r="2"/><circle cx="2180" cy="126" r="2.5"/>
+  </g>
+  <!-- Quiet far ridges, kept dark beneath the page copy. -->
+  <path d="M0 743 135 708 260 735 390 677 520 716 648 668 780 713 922 663 1054 710 1180 665 1322 712 1450 668 1583 708 1712 664 1847 700 1974 654 2107 690 2230 642 2400 677V1000H0Z" fill="#0D1B2A"/>
+  <path d="M0 806 132 779 257 805 390 756 524 793 656 750 788 794 927 748 1059 790 1194 748 1324 790 1458 750 1590 788 1720 744 1853 781 1985 735 2112 771 2240 721 2400 748V1000H0Z" fill="#102338"/>
+  <!-- Large right-hand mountain, with a clear slope for the game trail. -->
+  <path d="M760 1000 890 900 1004 850 1102 842 1225 760 1332 742 1453 666 1562 638 1685 540 1781 520 1888 432 1974 454 2082 350 2158 390 2250 346 2400 412V1000Z" fill="#13283B"/>
+  <path d="M1230 1000 1342 858 1455 806 1540 727 1645 704 1742 609 1820 596 1917 510 1985 524 2084 412 2168 448 2255 398 2400 455V1000Z" fill="#152E43"/>
+  <path d="M2140 1000 2195 896 2240 815 2280 736 2326 666 2360 586 2400 520V1000Z" fill="#11614A"/>
+  <path d="M2240 1000 2290 910 2325 820 2360 760 2390 682 2400 660V1000Z" fill="#1F5FA8"/>
+  <path d="M1490 1000 1570 899 1680 858 1772 821 1870 814 1946 774 2040 788 2125 742 2218 756 2300 706 2400 720V1000Z" fill="#0D1B2A"/>
+  <!-- Warm summit halo and pennant in the safe upper-right area. -->
+  <circle cx="2116" cy="348" r="142" fill="url(#summit)"/>
+  <path d="M2107 377V318" fill="none" stroke="#E0A800" stroke-width="8" stroke-linecap="round"/>
+  <path d="M2111 320 2165 337 2111 359Z" fill="#FFC21A"/>
+  <!-- Six level lights sit directly on the climbing trail. -->
+  <path d="M2107 385C2070 416 2030 449 2047 488S2030 539 1993 561 1917 604 1945 636 1974 675 1890 710 1844 754 1860 786" fill="none" stroke="#FFC21A" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#FFC21A">
+    <circle cx="2075" cy="414" r="12"/><circle cx="2043" cy="480" r="12"/><circle cx="2010" cy="552" r="12"/>
+    <circle cx="1941" cy="630" r="12"/><circle cx="1907" cy="704" r="12"/><circle cx="1857" cy="770" r="12"/>
+  </g>
+  <!-- Lower valley rises gently to the right without a hard bottom band. -->
+  <path d="M0 860C160 832 280 864 420 842S690 824 830 851 1100 834 1240 854 1508 829 1640 850 1852 834 1976 845 2212 826 2400 840V1000H0Z" fill="#0D1B2A"/>
+  <path d="M0 905C170 876 300 902 448 884S725 874 852 898 1124 882 1260 899 1514 877 1660 895 1900 875 2020 891 2245 876 2400 889V1000H0Z" fill="#102338"/>
+  <path d="M0 944C180 922 340 946 490 929S762 921 916 944 1160 929 1305 946 1576 924 1722 944 1970 921 2110 940 2290 924 2400 934V1000H0Z" fill="#0D1B2A"/>
+  <!-- School with three roof peaks and warm windows. -->
+  <path d="M1680 850V817L1742 817V786L1801 817H1820V794L1880 817H1900V781L1970 817V850Z" fill="#08131F"/>
+  <path d="M1693 842H1958V883H1693Z" fill="#1F5FA8"/>
+  <path d="M1714 850h15v13h-15Zm39 0h15v13h-15Zm76 0h15v13h-15Zm44 0h15v13h-15Zm41 0h15v13h-15Z" fill="#FFC21A"/>
+  <path d="M1813 864h30v19h-30Z" fill="#0D1B2A"/>
+  <!-- Yurt: muted solid body, low straight walls, domed roof, open doorway and low ring. -->
+  <path d="M1990 845H2140V882H1990Z" fill="#B9BAB4"/>
+  <path d="M1987 841C1996 817 2023 803 2051 803S2106 817 2115 841Z" fill="#B9BAB4"/>
+  <path d="M2037 882V855A18 18 0 0 1 2073 855V882Z" fill="#0D1B2A"/>
+  <ellipse cx="2051" cy="799" rx="6" ry="1.5" fill="#9AA7B3"/>
+  <!-- Pine silhouettes in the same forest tone. -->
+  <g fill="#11614A">
+    <path d="m1635 882 28-64 28 64h-17v18h-22v-18Z"/><path d="m1668 884 21-48 21 48h-12v15h-18v-15Z"/>
+    <path d="m2175 883 31-72 31 72h-18v18h-26v-18Z"/><path d="m2215 885 21-50 22 50h-13v15h-18v-15Z"/>
+  </g>
+  <!-- A narrow river ribbon runs through the foreground and tapers softly. -->
+  <path d="M1260 997C1375 977 1458 969 1545 950S1708 931 1785 946 1928 978 2010 965 2165 932 2252 946 2350 962 2400 951V971C2338 984 2282 969 2218 961S2076 986 1994 984 1814 957 1733 952 1580 974 1502 987 1350 1004 1260 997Z" fill="#1F5FA8" opacity=".55"/>
+</svg>

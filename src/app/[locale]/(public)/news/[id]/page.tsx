@@ -32,7 +32,7 @@ export default async function NewsItemPage({ params }: PageProps<"/[locale]/news
   const c = await getTranslations("common");
   return (
     <article className="container-page max-w-3xl py-8">
-      <Link href="/news" className="link">← {c("back")}</Link>
+      <Link href="/news" className="link py-3">← {c("back")}</Link>
       <time dateTime={n.publishedAt} className="mt-6 block text-sm font-semibold uppercase tracking-wide text-muted">
         {formatDate(n.publishedAt, locale, { day: "numeric", month: "long", year: "numeric" })}
       </time>

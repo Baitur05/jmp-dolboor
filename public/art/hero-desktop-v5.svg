@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1000" viewBox="0 0 2400 1000">
+  <defs>
+    <radialGradient id="summit" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC21A" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#FFC21A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="1000" fill="#08131F"/>
+  <g fill="#F3F1EA" opacity=".66">
+    <circle cx="1260" cy="104" r="3"/><circle cx="1456" cy="175" r="2.5"/><circle cx="1664" cy="90" r="2.5"/>
+    <circle cx="1852" cy="160" r="3"/><circle cx="1976" cy="77" r="2"/><circle cx="2180" cy="126" r="2.5"/>
+  </g>
+  <!-- Quiet far ridges, kept dark beneath the page copy. -->
+  <path d="M0 743 135 708 260 735 390 677 520 716 648 668 780 713 922 663 1054 710 1180 665 1322 712 1450 668 1583 708 1712 664 1847 700 1974 654 2107 690 2230 642 2400 677V1000H0Z" fill="#0D1B2A"/>
+  <path d="M0 806 132 779 257 805 390 756 524 793 656 750 788 794 927 748 1059 790 1194 748 1324 790 1458 750 1590 788 1720 744 1853 781 1985 735 2112 771 2240 721 2400 748V1000H0Z" fill="#102338"/>
+  <!-- Broad green Naryn mountain; the card area stays in quiet dark shades. -->
+  <path d="M1260 1000 1425 924 1575 884 1716 826 1848 772 1965 700 2070 627 2156 550 2220 468 2278 398 2320 320 2378 350 2400 336V1000Z" fill="#0F3B33"/>
+  <path d="M1500 1000 1642 914 1760 860 1878 807 1990 735 2080 664 2165 590 2231 508 2280 432 2320 352 2378 378 2400 360V1000Z" fill="#0B2B28"/>
+  <path d="M1840 1000 1946 910 2040 845 2110 776 2180 700 2230 625 2260 540 2288 460 2320 365 2378 390 2400 376V1000Z" fill="#123D35"/>
+  <path d="M2260 800 2274 720 2284 640 2296 560 2306 480 2314 410 2320 350 2348 357 2400 368V800Z" fill="#11614A"/>
+  <path d="M1490 1000 1570 899 1680 858 1772 821 1870 814 1946 774 2040 788 2125 742 2218 756 2300 706 2400 720V1000Z" fill="#0D1B2A"/>
+  <!-- Summit halo, flag and trail are all inside the visible green strip. -->
+  <circle cx="2320" cy="360" r="58" fill="url(#summit)"/>
+  <path d="M2320 371V320" fill="none" stroke="#E0A800" stroke-width="8" stroke-linecap="round"/>
+  <path d="M2324 322 2368 338 2324 356Z" fill="#FFC21A"/>
+  <path d="M2320 382C2341 408 2353 438 2345 465S2318 513 2320 545 2353 590 2357 625 2340 681 2320 710 2295 756 2300 790" fill="none" stroke="#FFC21A" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#FFC21A">
+    <circle cx="2326" cy="390" r="12"/><circle cx="2348" cy="466" r="12"/><circle cx="2320" cy="545" r="12"/>
+    <circle cx="2357" cy="625" r="12"/><circle cx="2320" cy="710" r="12"/><circle cx="2300" cy="790" r="12"/>
+  </g>
+  <!-- Lower valley rises gently to the right without a hard bottom band. -->
+  <path d="M0 860C160 832 280 864 420 842S690 824 830 851 1100 834 1240 854 1508 829 1640 850 1852 834 1976 845 2212 826 2400 840V1000H0Z" fill="#0D1B2A"/>
+  <path d="M0 905C170 876 300 902 448 884S725 874 852 898 1124 882 1260 899 1514 877 1660 895 1900 875 2020 891 2245 876 2400 889V1000H0Z" fill="#102338"/>
+  <path d="M0 944C180 922 340 946 490 929S762 921 916 944 1160 929 1305 946 1576 924 1722 944 1970 921 2110 940 2290 924 2400 934V1000H0Z" fill="#0D1B2A"/>
+  <!-- Compact school with one central gable and two lower side roofs. -->
+  <path d="M1930 842 1952 826 1974 842ZM1980 843 2010 812 2040 843ZM2046 842 2068 826 2090 842Z" fill="#174A86"/>
+  <path d="M1930 842h160v41h-160Z" fill="#1F5FA8"/>
+  <path d="M1943 850h12v12h-12Zm20 0h12v12h-12Zm92 0h12v12h-12Zm-20 0h12v12h-12Z" fill="#FFC21A"/>
+  <path d="M1988 859h18v24h-18Z" fill="#0D1B2A"/>
+  <!-- Small muted yurt, with centered dome, walls, doorway and low ring. -->
+  <path d="M2100 850h90v34h-90Z" fill="#B9BAB4"/>
+  <path d="M2100 847c5-17 21-22 45-22s40 5 45 22Z" fill="#B9BAB4"/>
+  <path d="M2131 884v-21a14 14 0 0 1 28 0v21Z" fill="#0D1B2A"/>
+  <ellipse cx="2145" cy="822" rx="6" ry="1" fill="#9AA7B3"/>
+  <!-- Pines are grouped with the village in the visible lower-right zone. -->
+  <g fill="#11614A">
+    <path d="m1900 884 15-39 15 39h-9v4h-12v-4Z"/><path d="m1919 884 12-30 12 30h-7v4h-10v-4Z"/>
+    <path d="m2201 884 14-38 15 38h-9v4h-12v-4Z"/>
+  </g>
+  <!-- A narrow river ribbon runs through the foreground and tapers softly. -->
+  <path d="M1260 997C1375 977 1458 969 1545 950S1708 931 1785 946 1928 978 2010 965 2165 932 2252 946 2350 962 2400 951V971C2338 984 2282 969 2218 961S2076 986 1994 984 1814 957 1733 952 1580 974 1502 987 1350 1004 1260 997Z" fill="#1F5FA8" opacity=".55"/>
+</svg>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Logo } from "@/components/brand/Logo";
-import { MountainContour } from "@/components/brand/Motifs";
 import { LiveControls } from "@/components/live/LiveControls";
 import { LivePager } from "@/components/live/LivePager";
+import { FormGuide } from "@/components/rating/FormGuide";
+import { RankChange } from "@/components/rating/RankChange";
+import { SeasonProgress } from "@/components/season/SeasonProgress";
 import { TeamMark } from "@/components/ui/TeamMark";
 import { formatDate, formatNumber } from "@/lib/i18n-helpers";
 import { getHomeStats, getPublicFeed } from "@/lib/queries/public";
@@ -21,47 +23,53 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/live">):
   return { title: t("title") };
 }
 
-const MEDAL = ["var(--jmp-gold)", "var(--jmp-silver)", "var(--jmp-bronze)"];
-const PER_PAGE = 12;
+/** Команд на странице: столько помещается на проекторе без прокрутки, остальные листаются сами. */
+const PER_PAGE = 7;
 
 export default async function LivePage({ params }: PageProps<"/[locale]/live">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, h, c, season, rating, feed, stats] = await Promise.all([
+  const [t, h, season, rating, feed, stats] = await Promise.all([
     getTranslations("live"),
     getTranslations("home"),
-    getTranslations("common"),
     getActiveSeason(),
-    getPublicRating(null),
+    getPublicRating(),
     getPublicFeed(null, 5),
     getHomeStats(),
   ]);
   const rows = rating.rows;
-  const top = rows.slice(0, 3);
-  const rest = rows.slice(3);
+  const max = Math.max(1, ...rows.map((r) => r.points));
+  // Колонка со стрелками есть, только если за неделю кто-то сменил место
+  const moved = rows.some((r) => r.change);
   const district = (r: (typeof rows)[number]) => (locale === "ru" ? r.team.districtRu : r.team.districtKy);
   const host = new URL(process.env.APP_URL ?? "http://localhost:3000").host;
 
   return (
-    <main className="relative flex min-h-dvh flex-1 flex-col overflow-hidden bg-night text-white">
-      <MountainContour className="pointer-events-none absolute inset-x-0 bottom-0 h-48 w-full text-white/[0.06]" />
+    <main className="relative isolate flex min-h-dvh flex-1 flex-col overflow-hidden bg-night text-white">
+      {/* Тот же рисунок, что на первом экране главной: горы внизу, верх растворяется в ночном небе */}
+      <picture className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[46%] mask-t-from-70%">
+        <source type="image/avif" srcSet="/art/hero-dawn-wide.avif" />
+        <img src="/art/hero-dawn-wide.webp" alt="" width={2560} height={800} className="h-full w-full object-cover object-[50%_30%]" />
+      </picture>
 
-      <header className="relative flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-[3vw] py-4">
-        <div className="flex items-center gap-5 [&_.text-muted]:text-white/60">
-          <Logo />
-          <span aria-hidden="true" className="hidden h-10 w-px bg-white/15 md:block" />
-          <div className="hidden md:block">
-            <h1 className="text-xl font-extrabold">{t("title")}</h1>
-            {season && <p className="text-white/70">{h("season", { name: season.name })}</p>}
+      <header className="flex flex-wrap items-center justify-between gap-4 px-[3vw] lg:flex-nowrap pt-[clamp(1rem,1.6vw,2rem)]">
+        <div className="flex items-center gap-5 [&_.text-muted]:text-white/70">
+          <Logo onDark />
+          <span aria-hidden="true" className="hidden h-10 w-px bg-white/20 md:block" />
+          <div className="hidden min-w-0 md:block">
+            <h1 className="display text-[clamp(1.375rem,2.2vw,2.75rem)]">{t("title")}</h1>
+            <p className="mt-1 text-white/80">
+              {t("site")} <span className="font-bold text-white">{host}</span>
+            </p>
           </div>
         </div>
         <LiveControls locale={locale} updatedAt={new Date().toISOString()} />
       </header>
 
       {rows.length === 0 ? (
-        <p className="display relative flex flex-1 items-center justify-center p-10 text-center text-5xl">{t("empty")}</p>
+        <p className="display flex flex-1 items-center justify-center p-10 text-center text-5xl">{t("empty")}</p>
       ) : (
-        <div className="relative grid flex-1 grid-cols-1 gap-[2vw] px-[3vw] py-[2vw] xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
+        <div className="grid flex-1 grid-cols-1 content-start gap-[clamp(1rem,1.5vw,2rem)] px-[3vw] py-[clamp(1rem,1.6vw,2rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
           <section aria-label={t("title")} className="min-w-0">
             {rating.frozenFrom && (
               <p className="mb-4 inline-flex rounded-full bg-accent px-4 py-1 font-bold text-accent-ink">
@@ -69,102 +77,65 @@ export default async function LivePage({ params }: PageProps<"/[locale]/live">) 
               </p>
             )}
 
-            <ol className="grid grid-cols-1 gap-[1.5vw] md:grid-cols-3">
-              {top.map((r, i) => (
-                <li
-                  key={r.team.id}
-                  className={`relative flex min-w-0 flex-col overflow-hidden rounded-3xl p-[clamp(1rem,1.6vw,2rem)] ${
-                    i === 0 ? "bg-accent text-accent-ink" : "bg-white/[0.07]"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="numeral-outline display pointer-events-none absolute -right-2 -top-[2vw] text-[clamp(7rem,12vw,14rem)]"
-                    style={{ color: i === 0 ? "rgba(13,27,42,.18)" : "rgba(255,255,255,.12)" }}
+            <div className="overflow-hidden rounded-3xl bg-surface px-[clamp(1rem,1.8vw,2.25rem)] text-ink">
+              <LivePager perPage={PER_PAGE}>
+                {rows.map((r) => (
+                  <li
+                    key={r.team.id}
+                    data-points={r.points}
+                    className="flex min-w-0 items-center gap-[clamp(0.75rem,1.4vw,1.75rem)] border-b border-ink/10 py-[clamp(0.375rem,1.6vh,1.25rem)] last:border-b-0"
                   >
-                    {r.rank}
-                  </span>
-                  <span className="relative inline-flex h-8 w-fit items-center rounded-full px-3 font-extrabold text-ink" style={{ background: MEDAL[i] }}>
-                    #{r.rank}
-                  </span>
-                  <span className="relative mt-[1.5vw] flex min-w-0 items-center gap-3">
+                    <span className="tnum display w-[1.6ch] shrink-0 text-[clamp(1.5rem,2.4vw,3rem)] text-muted">{r.rank}</span>
                     <TeamMark name={r.team.name} logoUrl={r.team.logoUrl} size={56} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-[clamp(1.25rem,1.8vw,2.25rem)] font-extrabold leading-tight">{r.team.name}</span>
-                      <span className={`block truncate ${i === 0 ? "text-accent-ink/75" : "text-white/70"}`}>{district(r)}</span>
-                    </span>
-                  </span>
-                  <span className="tnum display relative mt-auto pt-[2vw] text-[clamp(3.5rem,6vw,7.5rem)] leading-none">
-                    {formatNumber(r.points, locale)}
-                  </span>
-                  <span className={`relative text-sm font-semibold uppercase tracking-wider ${i === 0 ? "text-accent-ink/75" : "text-white/70"}`}>
-                    {c("pts")}
-                  </span>
-                </li>
-              ))}
-            </ol>
-
-            {rest.length > 0 && (
-              <div className="mt-[2vw]">
-                <LivePager perPage={PER_PAGE}>
-                  {rest.map((r) => (
-                    <li key={r.team.id} className="flex min-w-0 items-center gap-4 border-b border-white/10 py-[clamp(0.5rem,0.9vw,1rem)]">
-                      <span className="tnum w-[2.5ch] shrink-0 text-right text-[clamp(1.25rem,1.8vw,2.25rem)] font-extrabold text-white/60">{r.rank}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[clamp(1.125rem,1.5vw,1.875rem)] font-bold leading-tight">{r.team.name}</span>
-                        <span className="block truncate text-white/60">{district(r)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[clamp(1.125rem,1.6vw,2rem)] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{r.team.name}</span>
+                      <span className="block truncate text-[clamp(1rem,1vw,1.25rem)] text-muted">{district(r)}</span>
+                      <span className={`mt-2 block h-2 overflow-hidden rounded-full bg-ink/5 ${rows.length >= PER_PAGE ? "[@media(max-height:850px)]:hidden" : ""}`} aria-hidden="true">
+                        <span className="grow-x block h-full rounded-full bg-forest" style={{ width: `${(r.points / max) * 100}%` }} />
                       </span>
-                      {r.change !== null && r.change !== 0 && (
-                        <span className={`tnum shrink-0 font-bold ${r.change > 0 ? "text-[#5fd49a]" : "text-[#ff8a80]"}`}>
-                          <span aria-hidden="true">{r.change > 0 ? "↑" : "↓"}</span>
-                          {Math.abs(r.change)}
-                          <span className="sr-only">{r.change > 0 ? t("up") : t("down")}</span>
-                        </span>
-                      )}
-                      <span className="tnum shrink-0 text-[clamp(1.25rem,1.8vw,2.25rem)] font-extrabold">{formatNumber(r.points, locale)}</span>
-                    </li>
-                  ))}
-                </LivePager>
-              </div>
-            )}
+                    </span>
+                    {r.form && <FormGuide form={r.form} className="hidden w-[10.25rem] shrink-0 md:max-lg:block xl:block" />}
+                    {moved && <span className="hidden w-12 shrink-0 text-right sm:block">{r.change ? <RankChange change={r.change} /> : null}</span>}
+                    <span className="tnum display min-w-[2.2ch] shrink-0 text-right text-[clamp(1.75rem,3vw,4rem)]">{formatNumber(r.points, locale)}</span>
+                  </li>
+                ))}
+              </LivePager>
+            </div>
           </section>
 
-          <aside className="flex min-w-0 flex-col gap-[2vw]">
-            <dl className="grid grid-cols-3 gap-3 xl:grid-cols-1 2xl:grid-cols-3">
-              {[
-                [stats.teams, h("statTeams")],
-                [stats.completed, h("statCompleted")],
-                [stats.points, h("statPoints")],
-              ].map(([value, label]) => (
-                <div key={String(label)} className="min-w-0 rounded-2xl bg-white/[0.07] p-3 sm:p-4">
-                  <dd className="tnum display text-[clamp(2rem,2.6vw,3.25rem)] leading-none text-accent">{formatNumber(Number(value), locale)}</dd>
-                  <dt className="mt-2 hyphens-auto text-sm leading-tight text-white/70 [overflow-wrap:anywhere]">{label}</dt>
-                </div>
-              ))}
-            </dl>
+          <aside className="grid min-w-0 content-start gap-[clamp(1rem,1.5vw,2rem)] text-ink md:grid-cols-2 lg:grid-cols-1">
+            <div className="rounded-3xl bg-surface p-6 lg:[@media(max-height:850px)]:p-5">
+              {season && <SeasonProgress season={season} />}
+              <dl className="mt-5 grid gap-2 border-t border-line pt-5">
+                {[
+                  { value: stats.teams, label: h("statTeams") },
+                  { value: stats.completed, label: h("statCompleted") },
+                  { value: stats.points, label: h("statPoints") },
+                ].map((i) => (
+                  <div key={i.label} className="flex items-baseline justify-between gap-4">
+                    <dt className="text-lg leading-tight text-muted">{i.label}</dt>
+                    <dd className="tnum display text-3xl">{formatNumber(i.value, locale)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
 
             {feed.items.length > 0 && (
-              <section aria-labelledby="live-recent">
-                <h2 id="live-recent" className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white/70">
-                  <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-accent" />
-                  {t("recent")}
-                </h2>
-                <ul className="mt-3 grid gap-3">
+              <section aria-labelledby="live-recent" className="rounded-3xl bg-surface p-6 lg:[@media(max-height:850px)]:p-5">
+                <h2 id="live-recent" className="text-xl font-extrabold leading-tight tracking-tight">{h("feedTitle")}</h2>
+                <ul className="mt-4 grid gap-3.5">
                   {feed.items.map((f) => (
-                    <li key={f.id} className="flex gap-3 border-l-4 pl-3" style={{ borderColor: f.task.categoryColor }}>
+                    <li key={f.id} className="flex items-center gap-3 lg:[@media(max-height:850px)]:nth-[n+4]:hidden">
+                      <TeamMark name={f.team.name} logoUrl={f.team.logoUrl} size={44} />
                       <span className="min-w-0">
-                        <span className="block truncate text-lg font-bold">{f.team.name}</span>
-                        <span className="line-clamp-2 text-white/75">{locale === "ru" ? f.task.titleRu : f.task.titleKy}</span>
+                        <span className="block truncate text-lg font-bold leading-tight">{f.team.name}</span>
+                        <span className="line-clamp-2 leading-snug text-muted">{locale === "ru" ? f.task.titleRu : f.task.titleKy}</span>
                       </span>
                     </li>
                   ))}
                 </ul>
               </section>
             )}
-
-            <p className="mt-auto text-white/70">
-              {t("site")} <span className="font-bold text-white">{host}</span>
-            </p>
           </aside>
         </div>
       )}

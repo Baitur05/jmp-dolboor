@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { loc } from "@/lib/i18n-helpers";
 
 /** Форма задания (создание и редактирование) — серверный компонент, проверка на сервере. */
-export async function TaskForm({ task }: { task?: Task | null }) {
+export async function TaskForm({ task, categoryId }: { task?: Task | null; categoryId?: string }) {
   const [t, e, locale, categories, levels, districts] = await Promise.all([
     getTranslations("admin"),
     getTranslations("enums"),
@@ -36,7 +36,7 @@ export async function TaskForm({ task }: { task?: Task | null }) {
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t("fields.category")}>
-          <select name="categoryId" defaultValue={task?.categoryId} className="field">
+          <select name="categoryId" defaultValue={task?.categoryId ?? categories.find((x) => x.id === categoryId)?.id} className="field">
             {categories.map((x) => <option key={x.id} value={x.id}>{loc(x, "name", locale)}</option>)}
           </select>
         </Field>

@@ -18,6 +18,8 @@ export function LocaleSwitch({ className = "" }: { className?: string }) {
           key={l}
           href={{ pathname, query }}
           locale={l}
+          // Ссылка на текущий язык ведёт через перенаправления: заранее её загружать незачем
+          prefetch={false}
           aria-current={l === locale ? "true" : undefined}
           className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-bold uppercase ${
             l === locale ? "bg-ink text-white" : "text-ink hover:bg-ink/5"
