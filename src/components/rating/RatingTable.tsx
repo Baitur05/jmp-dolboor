@@ -1,24 +1,27 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { TeamMark } from "@/components/ui/TeamMark";
 import { formatNumber } from "@/lib/i18n-helpers";
 import type { RatingRow } from "@/lib/queries/rating";
+import { FormGuide } from "./FormGuide";
 import { RankChange } from "./RankChange";
 
-/** Лидерборд: место, команда с полоской относительно лидера, баллы, изменение за неделю. */
-export async function RatingTable({
+/** Рейтинг: место, команда с полоской относительно первого места, баллы, изменение за неделю, последние задания. */
+export function RatingTable({
   rows,
   showChange = true,
-  leaderPoints,
+  leaderPoints = 0,
 }: {
   rows: RatingRow[];
   showChange?: boolean;
+  /** Баллы первого места, если оно показано не в таблице, а карточкой. */
   leaderPoints?: number;
 }) {
-  const locale = await getLocale();
-  const t = await getTranslations("common");
-  const r = await getTranslations("rating");
-  const max = Math.max(1, leaderPoints ?? 0, ...rows.map((x) => x.points));
+  const locale = useLocale();
+  const t = useTranslations("common");
+  const r = useTranslations("rating");
+  const showForm = rows.some((x) => x.form);
+  const max = Math.max(1, leaderPoints, ...rows.map((x) => x.points));
   return (
     <div className="overflow-hidden rounded-3xl border border-ink/10 bg-surface">
       <table className="w-full border-collapse text-left">
@@ -29,11 +32,12 @@ export async function RatingTable({
             <th scope="col" className="hidden px-2 py-3 md:table-cell">{t("district")}</th>
             <th scope="col" className="px-4 py-3 text-right sm:px-6">{r("points")}</th>
             {showChange && <th scope="col" className="hidden w-24 px-4 py-3 text-right sm:table-cell sm:px-6">{r("change")}</th>}
+            {showForm && <th scope="col" className="hidden px-6 py-3 lg:table-cell">{r("form")}</th>}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.team.id} className="border-b border-ink/5 transition-colors last:border-b-0 hover:bg-paper/70">
+            <tr key={row.team.id} data-points={row.points} className="border-b border-ink/5 transition-colors last:border-b-0 hover:bg-paper/70">
               <td className="tnum display px-4 py-4 text-3xl text-muted sm:px-6">{row.rank}</td>
               {/* Название сжимается, чтобы колонка баллов не уходила за край рамки */}
               <td className="px-2 py-4 max-lg:w-full max-lg:max-w-0">
@@ -45,6 +49,7 @@ export async function RatingTable({
                     <span className="mt-2 block h-1.5 max-w-xs overflow-hidden rounded-full bg-ink/5" aria-hidden="true">
                       <span className="grow-x block h-full rounded-full bg-forest" style={{ width: `${(row.points / max) * 100}%` }} />
                     </span>
+                    {row.form && <FormGuide form={row.form} className="mt-3 lg:hidden" />}
                   </span>
                 </Link>
               </td>
@@ -53,6 +58,11 @@ export async function RatingTable({
               {showChange && (
                 <td className="hidden px-4 py-4 text-right sm:table-cell sm:px-6">
                   <RankChange change={row.change} />
+                </td>
+              )}
+              {showForm && (
+                <td className="hidden px-6 py-4 lg:table-cell">
+                  <FormGuide form={row.form ?? []} className="w-[10.25rem]" />
                 </td>
               )}
             </tr>

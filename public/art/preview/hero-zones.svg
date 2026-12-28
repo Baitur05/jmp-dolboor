@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1000" viewBox="0 0 2400 1000" font-family="Arial, sans-serif" font-size="26">
+  <!-- Шаблон зон баннера. Подложить под рисунок, в готовый файл не включать. -->
+  <rect width="2400" height="1000" fill="#08131F"/>
+  <g fill="#B3261E" fill-opacity=".28" stroke="#FF7A70" stroke-width="2">
+    <rect x="290" y="105" width="1020" height="709"/>
+    <rect x="1519" y="119" width="735" height="695"/>
+    <rect x="1387" y="119" width="734" height="695"/>
+    <rect x="1336" y="336" width="554" height="524"/>
+    <rect x="0" y="920" width="2400" height="80"/>
+  </g>
+  <g fill="#15703F" fill-opacity=".45" stroke="#5BE39A" stroke-width="4">
+    <rect x="2260" y="300" width="120" height="500"/>
+    <rect x="1900" y="820" width="300" height="68"/>
+  </g>
+  <g fill="#fff">
+    <text x="330" y="160">Заголовок и кнопки: только тихие тёмные горы</text>
+    <text x="1420" y="160">Карточка сезона на ширине 1280, 1440 и 1920</text>
+    <text x="1420" y="194">Всё здесь размыто или закрыто</text>
+    <text x="40" y="970">Светлый край страницы закрывает низ</text>
+    <text x="1900" y="808">Школа, юрта, ели</text>
+    <text x="2262" y="246">Тропа,</text><text x="2262" y="278">флажок</text>
+  </g>
+</svg>

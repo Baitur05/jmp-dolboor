@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#65717C"/><stop offset=".2" stop-color="#C7D0D6"/>
+      <stop offset=".42" stop-color="#FFFFFF"/><stop offset=".58" stop-color="#9AA7B3"/>
+      <stop offset=".8" stop-color="#EEF2F4"/><stop offset="1" stop-color="#6E7A84"/>
+    </linearGradient>
+    <radialGradient id="silverHalo"><stop stop-color="#CFDAE1" stop-opacity=".32"/><stop offset="1" stop-color="#CFDAE1" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="80" cy="78" r="63" fill="url(#silverHalo)"/>
+  <path d="M45 48H28v15c0 15 9 24 24 26m63-41h17v15c0 15-9 24-24 26" fill="none" stroke="url(#silver)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M46 45h68v27c0 21-13 34-34 34S46 93 46 72Z" fill="url(#silver)" stroke="#65717C" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M48 49h64" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M53 89 67 70l10 11 13-17 17 25Z" fill="#65717C" fill-opacity=".78"/>
+  <path d="M75 107h10v22h18v9H57v-9h18Z" fill="url(#silver)" stroke="#65717C" stroke-opacity=".5" stroke-width="1.5"/>
+  <path d="M127 34h3v8h-3Zm-2 3h7v2h-7ZM29 39h2v6h-2Zm-2 2h6v2h-6Z" fill="#fff"/>
+  <path d="M130 37 133 44 140 47 133 50 130 57 127 50 120 47 127 44Z" fill="#9AA7B3"/>
+  <path d="M57 52v20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>

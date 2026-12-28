@@ -22,15 +22,15 @@ export function LivePager({ children, perPage }: { children: ReactNode; perPage:
   const current = page % pages;
   return (
     <div>
-      <ol key={current} className="live-fade grid grid-cols-1 gap-x-8 lg:grid-flow-col lg:grid-cols-2" style={{ gridTemplateRows: `repeat(${Math.ceil(Math.min(perPage, items.length) / 2)}, auto)` }}>
+      <ol key={current} className="live-fade">
         {items.slice(current * perPage, current * perPage + perPage)}
       </ol>
       {pages > 1 && (
-        <p className="mt-4 flex items-center gap-2 text-white/60" aria-live="polite">
+        <p className="flex items-center gap-2 border-t border-line py-2 text-muted" aria-live="polite">
           {Array.from({ length: pages }, (_, i) => (
-            <span key={i} aria-hidden="true" className={`h-1.5 rounded-full transition-all ${i === current ? "w-8 bg-accent" : "w-3 bg-white/25"}`} />
+            <span key={i} aria-hidden="true" className={`h-1.5 rounded-full transition-all ${i === current ? "w-8 bg-accent" : "w-3 bg-ink/20"}`} />
           ))}
-          <span className="ml-2 text-sm">{t("page", { page: current + 1, total: pages })}</span>
+          <span className="ml-2">{t("page", { page: current + 1, total: pages })}</span>
         </p>
       )}
     </div>

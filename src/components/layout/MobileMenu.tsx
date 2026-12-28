@@ -15,7 +15,8 @@ export function MobileMenu({
   closeLabel: string;
 }) {
   const pathname = usePathname();
-  // Меню привязано к пути, на котором его открыли: после перехода оно закрывается само.
+  // Меню привязано к пути, на котором его открыли: после перехода оно закрывается само,
+  // а ссылка на раздел той же страницы закрывает его нажатием.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
 
@@ -34,7 +35,7 @@ export function MobileMenu({
         <div id="mobile-menu" className="absolute inset-x-0 top-full z-40 border-b border-line bg-surface shadow-lg">
           <nav className="container-page flex flex-col py-2" aria-label={menuLabel}>
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="flex min-h-14 items-center border-b border-line/60 text-2xl font-bold tracking-tight">
+              <Link key={l.href} href={l.href} onClick={() => setOpenAt(null)} className="flex min-h-14 items-center border-b border-line/60 text-2xl font-bold tracking-tight">
                 {l.label}
               </Link>
             ))}

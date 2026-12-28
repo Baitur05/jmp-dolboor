@@ -14,6 +14,8 @@ export async function login(page: Page, who: { login: string; password: string }
 }
 
 export async function logout(page: Page) {
+  // Уходим со страницы: ответ на незаконченный запрос мог бы вернуть cookie сессии после очистки
+  await page.goto("about:blank");
   await page.context().clearCookies();
 }
 
@@ -25,9 +27,7 @@ export async function expectNoHorizontalScroll(page: Page) {
 
 /** Баллы команды на публичной странице рейтинга. */
 export async function ratingPoints(page: Page, team: string) {
-  await page.goto("/ru/rating");
-  const row = page.locator("li, tr").filter({ has: page.getByText(team, { exact: true }) }).first();
-  const text = (await row.innerText()).replace(/\s/g, " ");
-  const nums = [...text.matchAll(/(\d[\d  ]*)/g)].map((m) => Number(m[1].replace(/\D/g, "")));
-  return Math.max(...nums);
+  await page.goto("/ru");
+  const row = page.locator("[data-points]").filter({ has: page.getByText(team, { exact: true }) });
+  return Number(await row.getAttribute("data-points"));
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { FormState } from "@/lib/admin/form";
 
@@ -54,7 +54,11 @@ export function ActionForm({ action, children, submitLabel, className, variant =
       action={formAction}
       className={className ?? "grid grid-cols-1 gap-4"}
       onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
+        // Сами запускаем действие: форму с action React очищает после ответа, и при ошибке введённое пропало бы
+        e.preventDefault();
+        if (confirm && !window.confirm(confirm)) return;
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
       }}
     >
       {children}

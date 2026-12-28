@@ -1,7 +1,7 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export async function RankChange({ change }: { change: number | null }) {
-  const t = await getTranslations("rating");
+export function RankChange({ change }: { change: number | null }) {
+  const t = useTranslations("rating");
   if (change === null) {
     return <span className="inline-flex rounded-full bg-blue/10 px-2.5 py-0.5 text-xs font-bold uppercase text-blue">{t("changeNew")}</span>;
   }

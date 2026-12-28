@@ -10,7 +10,7 @@ import { NavLinks } from "./NavLinks";
 export async function SiteHeader() {
   const t = await getTranslations("nav");
   const links = [
-    { href: "/rating", label: t("rating") },
+    { href: "/#rating", label: t("rating") },
     { href: "/tasks", label: t("tasks") },
     { href: "/news", label: t("news") },
     { href: "/about", label: t("about") },

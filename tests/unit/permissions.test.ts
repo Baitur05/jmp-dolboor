@@ -43,7 +43,7 @@ const sub = (over: Partial<SubmissionRef> = {}): SubmissionRef => ({
 
 describe("доступ к маршрутам", () => {
   it("гость видит публичные страницы, но не кабинет и не админку", () => {
-    for (const p of ["/", "/rating", "/tasks", "/tasks/x", "/teams/x", "/news", "/about", "/contacts", "/login", "/live"]) {
+    for (const p of ["/", "/tasks", "/tasks/x", "/teams/x", "/news", "/about", "/contacts", "/login", "/live"]) {
       expect(canAccessPath(null, p), p).toBe(true);
     }
     expect(canAccessPath(null, "/cabinet")).toBe(false);

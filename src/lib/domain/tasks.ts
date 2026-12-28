@@ -65,16 +65,46 @@ export function isTaskOpen(task: TaskWindow, now: Date = new Date()) {
   );
 }
 
+export const TASK_STATES = ["active", "finished", "archived"] as const;
+export type TaskState = (typeof TASK_STATES)[number];
+
 /**
- * Какую вкладку показать: выбранную, а если её не выбирали — ту, где есть действующие задания.
- * Иначе категория, в которой только открытые задания, выглядела бы пустой.
+ * Раздел, в котором задание видят посетители и команды.
+ * «Завершены» — и те, что закрыл администратор, и те, у которых вышел срок.
  */
-export function pickTaskKind(requested: string, tasks: TaskWindow[], now: Date = new Date()): "DEADLINE" | "OPEN" {
-  if (requested === "OPEN" || requested === "DEADLINE") return requested;
-  const has = (kind: "DEADLINE" | "OPEN", open: boolean) => tasks.some((t) => t.kind === kind && (!open || isTaskOpen(t, now)));
-  if (has("DEADLINE", true)) return "DEADLINE";
-  if (has("OPEN", true)) return "OPEN";
-  return has("DEADLINE", false) || !has("OPEN", false) ? "DEADLINE" : "OPEN";
+export function taskState(task: TaskWindow, now: Date = new Date()): TaskState {
+  if (task.status === "ARCHIVED") return "archived";
+  if (task.status === "FINISHED") return "finished";
+  if (task.kind === "DEADLINE" && task.endsAt && new Date(task.endsAt) < now) return "finished";
+  return "active";
+}
+
+/** Задание закрыл администратор — причина важнее «срок истёк». */
+export function closedReason(task: Pick<TaskForAvailability, "status">) {
+  return task.status === "FINISHED" || task.status === "ARCHIVED" ? task.status : null;
+}
+
+/** Раздел из адреса, а если его не выбирали — первый, где есть задания. */
+export function pickTaskState(requested: string, counts: Record<TaskState, number>): TaskState {
+  return TASK_STATES.find((s) => s === requested) ?? TASK_STATES.find((s) => counts[s] > 0) ?? "active";
+}
+
+export function countStates(tasks: TaskWindow[], now: Date = new Date()): Record<TaskState, number> {
+  const counts = { active: 0, finished: 0, archived: 0 };
+  for (const t of tasks) counts[taskState(t, now)]++;
+  return counts;
+}
+
+/** Тип задания из адреса; посторонние значения означают «все». */
+export function parseKind(value: string): "" | "DEADLINE" | "OPEN" {
+  return value === "DEADLINE" || value === "OPEN" ? value : "";
+}
+
+/** Задания по категориям, в порядке категорий. Пустые категории пропускаются. */
+export function groupByCategory<C extends { id: string }, T extends { category: { id: string } }>(categories: C[], tasks: T[]) {
+  return categories
+    .map((category) => ({ category, tasks: tasks.filter((t) => t.category.id === category.id) }))
+    .filter((g) => g.tasks.length > 0);
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

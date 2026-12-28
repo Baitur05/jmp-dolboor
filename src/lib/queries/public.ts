@@ -30,7 +30,7 @@ export type DistrictRow = { id: string; nameKy: string; nameRu: string; points: 
 
 export async function getDistrictRating(): Promise<DistrictRow[]> {
   const [{ rows }, districts] = await Promise.all([
-    getPublicRating(null),
+    getPublicRating(),
     getDistricts(),
   ]);
   const map = new Map<string, DistrictRow>(districts.map((d) => [d.id, { ...d, points: 0, teams: 0 }]));
@@ -93,7 +93,7 @@ export type FeedItem = {
   id: string;
   text: string;
   reviewedAt: string | null;
-  team: { id: string; name: string };
+  team: { id: string; name: string; logoUrl: string | null };
   task: { id: string; titleKy: string; titleRu: string; categoryColor: string };
   photo: { url: string; width: number | null; height: number | null } | null;
 };
@@ -110,7 +110,7 @@ export const getPublicFeed = unstable_cache(
         id: true,
         text: true,
         reviewedAt: true,
-        team: { select: { id: true, name: true } },
+        team: { select: { id: true, name: true, logoUrl: true } },
         task: { select: { id: true, titleKy: true, titleRu: true, category: { select: { color: true } } } },
         files: { take: 1, select: { url: true, width: true, height: true } },
       },
@@ -125,7 +125,7 @@ export const getPublicFeed = unstable_cache(
     }));
     return { items, next: rows.length > take ? rows[take - 1].id : null };
   },
-  ["public-feed"],
+  ["public-feed-v2"],
   { tags: [TAGS.feed], revalidate: 3600 },
 );
 
@@ -163,13 +163,13 @@ export type TaskListItem = {
   completedBy: number;
 };
 
-/** Опубликованные и завершённые задания активного сезона. */
+/** Задания активного сезона: идущие, завершённые и архивные. Черновики не видны. */
 export const getPublicTasks = unstable_cache(
   async (): Promise<TaskListItem[]> => {
     const season = await getActiveSeasonRaw();
     if (!season) return [];
     const tasks = await db.task.findMany({
-      where: { seasonId: season.id, status: { in: ["PUBLISHED", "FINISHED"] } },
+      where: { seasonId: season.id, status: { not: "DRAFT" } },
       orderBy: [{ endsAt: "asc" }, { createdAt: "desc" }],
       include: {
         category: { select: { id: true, nameKy: true, nameRu: true, icon: true, color: true } },
@@ -204,7 +204,7 @@ export const getPublicTasks = unstable_cache(
 export const getPublicTask = unstable_cache(
   async (id: string) => {
     const t = await db.task.findFirst({
-      where: { id, status: { in: ["PUBLISHED", "FINISHED"] } },
+      where: { id, status: { not: "DRAFT" } },
       include: {
         category: true,
         level: true,
@@ -243,7 +243,7 @@ export const getTeamProfile = unstable_cache(
       },
     });
     if (!team) return null;
-    const { rows } = await getPublicRating(null);
+    const { rows } = await getPublicRating();
     const row = rows.find((r) => r.team.id === id);
     const completed = await db.submission.findMany({
       where: { teamId: id, status: "ACCEPTED" },

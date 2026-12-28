@@ -14,9 +14,9 @@ async function expectTranslated(page: Page, url: string, lang: "ky" | "ru") {
   expect(text, `${url}: ключ без перевода`).not.toMatch(RAW_KEY);
 }
 
-const PUBLIC = ["", "/rating", "/tasks", "/news", "/about", "/contacts", "/login", "/live", "/offline"];
+const PUBLIC = ["", "/tasks", "/news", "/about", "/contacts", "/login", "/live", "/offline"];
 const CABINET = ["/cabinet", "/cabinet/tasks", "/cabinet/reports", "/cabinet/completed", "/cabinet/points", "/cabinet/team", "/cabinet/notifications"];
-const ADMIN_PAGES = ["/admin", "/admin/review", "/admin/points", "/admin/teams", "/admin/users", "/admin/tasks", "/admin/tasks/new", "/admin/news", "/admin/seasons", "/admin/catalog", "/admin/data", "/admin/audit"];
+const ADMIN_PAGES = ["/admin", "/admin/review", "/admin/points", "/admin/teams", "/admin/users", "/admin/tasks", "/admin/tasks/new", "/admin/categories", "/admin/news", "/admin/seasons", "/admin/catalog", "/admin/data", "/admin/audit"];
 
 for (const lang of ["ky", "ru"] as const) {
   const prefix = lang === "ky" ? "" : "/ru";
@@ -43,7 +43,7 @@ test("кыргызские буквы в заголовках — из шриф�
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
-  for (const url of ["/ky/about", "/ky/news", "/ky/tasks", "/ky/rating"]) {
+  for (const url of ["/ky/about", "/ky/news", "/ky/tasks", "/ky"]) {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     const { root } = await cdp.send("DOM.getDocument");

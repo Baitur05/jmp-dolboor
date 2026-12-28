@@ -1,6 +1,6 @@
 // Иконки PWA из фирменного знака public/icons/logo-icon.svg. Запуск: node scripts/make-icons.mjs
 // sharp приходит вместе с Next.js; результат хранится в public/icons.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
 const PAPER = "#f3f1ea";
@@ -28,3 +28,10 @@ for (const [name, size, opts] of out) {
   await sharp(svg(size, opts)).png().toFile(`public/icons/${name}`);
   console.log("public/icons/" + name);
 }
+
+// Иконка вкладки: знак без фона и почти без полей — в браузере она всего 16–32 px
+const side = 440;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CX - side / 2} ${CY - side / 2} ${side} ${side}">${mark}</svg>\n`;
+writeFileSync("public/icons/favicon.svg", favicon);
+await sharp(Buffer.from(favicon.replace("<svg ", '<svg width="96" height="96" '))).png().toFile("public/icons/favicon.png");
+console.log("public/icons/favicon.svg, favicon.png");

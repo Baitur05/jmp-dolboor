@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: ky.nav.rating, url: "/rating", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: ky.nav.rating, url: "/#rating", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: ky.nav.cabinet, url: "/cabinet", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };

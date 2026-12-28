@@ -1,12 +1,15 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { TaskTabs } from "@/components/tasks/TaskTabs";
+import { TASK_STATES, type TaskState } from "@/lib/domain/tasks";
 import { loc } from "@/lib/i18n-helpers";
 
 type Opt = { id: string; nameKy: string; nameRu: string };
+export type TaskKindFilter = "" | "DEADLINE" | "OPEN";
 
-/** Вкладки «С дедлайном / Открытые» + фильтры категории и уровня. Работает без JS (GET-форма). */
+/** Вкладки «Идут / Завершены / Архив» + фильтры категории, типа и уровня. Работает без JS (GET-форма). */
 export async function TaskFilters({
   basePath,
+  state,
   kind,
   category,
   level,
@@ -15,45 +18,33 @@ export async function TaskFilters({
   counts,
 }: {
   basePath: "/tasks" | "/cabinet/tasks";
-  kind: "DEADLINE" | "OPEN";
+  state: TaskState;
+  kind: TaskKindFilter;
   category: string;
   level: string;
   categories: Opt[];
   levels: Opt[];
-  counts: { DEADLINE: number; OPEN: number };
+  counts: Record<TaskState, number>;
 }) {
-  const t = await getTranslations("tasks");
-  const c = await getTranslations("common");
-  const r = await getTranslations("rating");
-  const locale = await getLocale();
-  const tabs = [
-    { kind: "DEADLINE" as const, label: t("tabDeadline") },
-    { kind: "OPEN" as const, label: t("tabOpen") },
-  ];
-  const keep = { ...(category ? { category } : {}), ...(level ? { level } : {}) };
+  const [t, c, r, e, a, locale] = await Promise.all([
+    getTranslations("tasks"),
+    getTranslations("common"),
+    getTranslations("rating"),
+    getTranslations("enums"),
+    getTranslations("admin.fields"),
+    getLocale(),
+  ]);
+  const keep = { ...(category ? { category } : {}), ...(kind ? { kind } : {}), ...(level ? { level } : {}) };
   return (
     <div className="mt-8 grid grid-cols-1 gap-4">
-      <div role="tablist" className="inline-flex w-full rounded-full border border-ink/10 bg-surface p-1 sm:w-fit">
-        {tabs.map((tab) => {
-          const active = tab.kind === kind;
-          return (
-            <Link
-              key={tab.kind}
-              role="tab"
-              aria-selected={active}
-              href={{ pathname: basePath, query: { ...keep, kind: tab.kind } }}
-              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 font-bold whitespace-nowrap sm:gap-2 transition-colors sm:flex-none sm:px-5 ${
-                active ? "bg-ink text-white" : "text-muted hover:text-ink"
-              }`}
-            >
-              {tab.label}
-              <span className={`tnum rounded-full px-1.5 text-sm sm:px-2 ${active ? "bg-accent text-accent-ink" : "bg-ink/5"}`}>{counts[tab.kind]}</span>
-            </Link>
-          );
-        })}
-      </div>
-      <form method="get" className="panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:p-5">
-        <input type="hidden" name="kind" value={kind} />
+      <TaskTabs
+        pathname={basePath}
+        label={t("title")}
+        current={state}
+        tabs={TASK_STATES.map((s) => ({ key: s, label: t(`state.${s}`), count: counts[s], query: { ...keep, state: s } }))}
+      />
+      <form method="get" className="panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1fr_1fr_1fr_auto]">
+        <input type="hidden" name="state" value={state} />
         <div>
           <label htmlFor="tf-category" className="label">{c("category")}</label>
           <select id="tf-category" name="category" defaultValue={category} className="field">
@@ -61,6 +52,14 @@ export async function TaskFilters({
             {categories.map((x) => (
               <option key={x.id} value={x.id}>{loc(x, "name", locale)}</option>
             ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="tf-kind" className="label">{a("kind")}</label>
+          <select id="tf-kind" name="kind" defaultValue={kind} className="field">
+            <option value="">{c("all")}</option>
+            <option value="DEADLINE">{e("taskKind.DEADLINE")}</option>
+            <option value="OPEN">{e("taskKind.OPEN")}</option>
           </select>
         </div>
         <div>

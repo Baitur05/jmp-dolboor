@@ -55,7 +55,7 @@ export function LiveControls({ locale, updatedAt }: { locale: string; updatedAt:
     }).format(d);
 
   return (
-    <div className="flex items-center gap-4 sm:gap-6">
+    <div className="flex shrink-0 items-center gap-4 xl:gap-6">
       <p className="tnum display hidden text-[clamp(1.75rem,3vw,3.5rem)] sm:block" suppressHydrationWarning>
         {now ? time(now) : "\u00a0"}
       </p>
@@ -67,7 +67,7 @@ export function LiveControls({ locale, updatedAt }: { locale: string; updatedAt:
         )}
         <p suppressHydrationWarning>{t("updated", { time: time(new Date(updatedAt), true) })}</p>
       </div>
-      <span aria-hidden="true" className="relative h-10 w-10 shrink-0">
+      <span aria-hidden="true" className="relative hidden h-10 w-10 shrink-0 sm:max-lg:block xl:block">
         <svg viewBox="0 0 36 36" className="h-10 w-10 -rotate-90">
           <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="4" />
           <circle
@@ -84,7 +84,7 @@ export function LiveControls({ locale, updatedAt }: { locale: string; updatedAt:
       </span>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 font-semibold hover:bg-white/10"
+        className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-white/40 bg-night/50 px-4 font-semibold hover:bg-white/10"
         onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}
       >
         {full ? t("exitFullscreen") : t("fullscreen")}

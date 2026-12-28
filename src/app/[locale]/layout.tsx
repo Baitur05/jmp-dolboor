@@ -26,7 +26,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     title: { default: t("title"), template: `%s — ЖМП долбоору` },
     description: t("description"),
     manifest: "/manifest.webmanifest",
-    icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+    icons: {
+      icon: [
+        { url: "/icons/favicon.svg", type: "image/svg+xml" },
+        { url: "/icons/favicon.png", type: "image/png", sizes: "96x96" },
+      ],
+      apple: "/icons/apple-touch-icon.png",
+    },
     appleWebApp: { capable: true, title: "ЖМП", statusBarStyle: "black-translucent" },
     alternates: { languages: { ky: "/", ru: "/ru" } },
   };

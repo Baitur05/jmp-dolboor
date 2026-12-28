@@ -32,6 +32,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
           { href: "/admin/points", label: t("nav.points") },
           { href: "/admin/teams", label: t("nav.teams") },
           { href: "/admin/tasks", label: t("nav.tasks") },
+          { href: "/admin/categories", label: t("nav.categories") },
           { href: "/admin/news", label: t("nav.news") },
           { href: "/admin/seasons", label: t("nav.seasons") },
           { href: "/admin/catalog", label: t("nav.catalog") },

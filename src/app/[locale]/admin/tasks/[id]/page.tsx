@@ -8,9 +8,9 @@ import { loc } from "@/lib/i18n-helpers";
 import { requireAdminPage } from "@/lib/queries/admin";
 
 /** /admin/tasks/new — новое задание, /admin/tasks/<id> — редактирование. */
-export default async function AdminTaskPage({ params }: PageProps<"/[locale]/admin/tasks/[id]">) {
+export default async function AdminTaskPage({ params, searchParams }: PageProps<"/[locale]/admin/tasks/[id]">) {
   await requireAdminPage();
-  const { id } = await params;
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
   const task = id === "new" ? null : await db.task.findUnique({ where: { id } });
   if (id !== "new" && !task) notFound();
@@ -21,7 +21,7 @@ export default async function AdminTaskPage({ params }: PageProps<"/[locale]/adm
         <Title>{task ? t("tasks.edit") : t("tasks.new")}</Title>
       </div>
       <Section title={task ? loc(task, "title", locale) : t("fields.task")}>
-        <TaskForm task={task} />
+        <TaskForm task={task} categoryId={typeof sp.category === "string" ? sp.category : undefined} />
       </Section>
     </div>
   );

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="360" viewBox="0 0 2560 360">
+  <!-- The light sky above the ridgeline is transparent. -->
+  <path d="M0 208 118 174 238 191 367 112 482 148 620 74 737 126 865 56 987 108 1114 44 1248 106 1371 61 1495 120 1620 50 1746 111 1875 45 1993 93 2121 40 2250 104 2370 59 2460 88 2560 51V360H0Z" fill="#9AA7B3"/>
+  <path d="M0 244 129 213 248 229 378 173 493 201 620 134 741 177 870 116 990 158 1116 104 1240 165 1363 119 1492 181 1616 121 1742 171 1870 112 1995 156 2120 102 2245 158 2374 108 2470 132 2560 106V360H0Z" fill="#4A6173"/>
+  <!-- Near ridge runs continuously from edge to edge and settles into the footer. -->
+  <path d="M0 276 129 254 244 271 377 229 500 253 626 203 748 236 874 190 996 221 1118 176 1243 219 1368 174 1494 221 1619 174 1741 215 1868 165 1995 211 2120 164 2247 205 2370 160 2484 194 2560 177V360H0Z" fill="#0D1B2A"/>
+  <path d="M0 310c150-10 240 8 388 0s246-8 382 4 254-10 385-5 251 9 388-1 252 7 380-3 245 7 367-2V360H0Z" fill="#08131F"/>
+  <!-- Tiny valley landmarks, positioned in the center crop used on phones. -->
+  <g fill="#11614A">
+    <path d="m875 319 27-63 27 63h-16v17h-22v-17Z"/><path d="m925 319 21-49 21 49h-13v17h-17v-17Z"/>
+    <path d="m1645 319 28-66 28 66h-17v17h-23v-17Z"/><path d="m1701 319 20-47 20 47h-12v17h-16v-17Z"/>
+  </g>
+  <path d="M1010 286h104v34h-104Z" fill="#B9BAB4"/>
+  <path d="M1010 284c6-22 25-34 52-34s46 12 52 34Z" fill="#B9BAB4"/>
+  <path d="M1045 320v-18a17 17 0 0 1 34 0v18Z" fill="#0D1B2A"/>
+  <ellipse cx="1062" cy="249" rx="7" ry="1.5" fill="#9AA7B3"/>
+  <path d="M1220 280h160v40h-160Z" fill="#1F5FA8"/>
+  <path d="M1220 280 1247 260 1274 280ZM1274 280 1300 244 1326 280ZM1326 280 1353 260 1380 280Z" fill="#174A86"/>
+  <path d="M1236 292h13v10h-13Zm22 0h13v10h-13Zm97 0h13v10h-13Z" fill="#FFC21A"/>
+  <path d="M1290 297h20v23h-20Z" fill="#0D1B2A"/>
+  <!-- Exact solid footer color in the final 40 pixels. -->
+  <rect x="0" y="325" width="2560" height="35" fill="#08131F"/>
+</svg>

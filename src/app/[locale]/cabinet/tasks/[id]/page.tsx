@@ -5,7 +5,7 @@ import { SubmissionForm } from "@/components/reports/SubmissionForm";
 import { TaskDetails } from "@/components/tasks/TaskDetails";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { db } from "@/lib/db";
-import { submissionAvailability } from "@/lib/domain/tasks";
+import { closedReason, submissionAvailability, taskState } from "@/lib/domain/tasks";
 import { formatDate } from "@/lib/i18n-helpers";
 import { canSubmitReport } from "@/lib/permissions";
 import { requireCabinet } from "@/lib/queries/cabinet";
@@ -14,7 +14,7 @@ export default async function CabinetTaskPage({ params }: PageProps<"/[locale]/c
   const { id } = await params;
   const ctx = await requireCabinet();
   const task = await db.task.findFirst({
-    where: { id, status: { in: ["PUBLISHED", "FINISHED"] } },
+    where: { id, status: { not: "DRAFT" } },
     include: { category: true, level: true, district: { select: { nameKy: true, nameRu: true } } },
   });
   if (!task) notFound();
@@ -31,7 +31,7 @@ export default async function CabinetTaskPage({ params }: PageProps<"/[locale]/c
 
   return (
     <div>
-      <Link href={{ pathname: "/cabinet/tasks", query: { kind: task.kind } }} className="link py-3">← {c("back")}</Link>
+      <Link href={{ pathname: "/cabinet/tasks", query: { state: taskState(task) } }} className="link py-3">← {c("back")}</Link>
       <div className="mt-4">
         <TaskDetails
           task={{ ...task, startsAt: task.startsAt.toISOString(), endsAt: task.endsAt?.toISOString() ?? null, completedBy: completedBy.length }}
@@ -51,7 +51,7 @@ export default async function CabinetTaskPage({ params }: PageProps<"/[locale]/c
           )}
           <div className="mt-8">
             {availability !== "OK" ? (
-              <p className="panel p-6 text-lg text-muted">{t(`reason.${availability}`)}</p>
+              <p className="panel p-6 text-lg text-muted">{t(`reason.${closedReason(task) ?? availability}`)}</p>
             ) : !canSubmit ? (
               <p className="rounded-3xl bg-accent/25 p-6 text-lg">{t("cannotSubmit")}</p>
             ) : (
